@@ -14,7 +14,7 @@
 #define PRINTF_FORMAT(format_index, args_index)
 #endif
 
-// Works in several passes
+// Several passes:
 //   1. Class records
 //   2. Members records and searching Main()
 //   3. TODO Method bodies
