@@ -11,7 +11,7 @@ bool SemanticAnalyzer::analyze(ProgramNode* program) {
     return !diagnostics.hasErrors();
 }
 
-/* ===== Проход 1: классы ===== */
+/* Pass 1: classes records */
 
 ClassRecord* SemanticAnalyzer::findClass(const std::string& name) const {
     auto it = _classMap.find(name);
@@ -27,7 +27,7 @@ void SemanticAnalyzer::declareClasses(ProgramNode* program) {
         ClassRecord* cls = new ClassRecord(node->name);
         cls->node = node;
         cls->access = node->access;
-        node->ref = cls;                 // связываем AST с записью
+        node->ref = cls;
         _classMap[cls->name] = cls;
         classes.push_back(cls);
     }
