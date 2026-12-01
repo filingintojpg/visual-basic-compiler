@@ -33,7 +33,7 @@ void SemanticAnalyzer::declareClasses(ProgramNode* program) {
     }
 }
 
-/* ===== Проход 2: предки, поля, сигнатуры ===== */
+/* Pass 2: parents, fields, method signatures and searching Main() */
 
 void SemanticAnalyzer::resolveParents() {
     for (ClassRecord* cls : classes) {
@@ -50,7 +50,6 @@ void SemanticAnalyzer::resolveParents() {
         }
     }
 
-    // Цикл наследования (A от B, B от A) приведёт к бесконечному обходу предков: ловим и разрываем
     for (ClassRecord* cls : classes) {
         std::set<ClassRecord*> seen{cls};
         for (ClassRecord* p = cls->parent; p; p = p->parent) {
@@ -63,7 +62,6 @@ void SemanticAnalyzer::resolveParents() {
     }
 }
 
-// TypeNode ("то, что написано") -> Type ("то, с чем работаем")
 Type* SemanticAnalyzer::resolveType(TypeNode* node) {
     if (!node) return nullptr;
     if (node->resolvedType) return node->resolvedType;
@@ -72,9 +70,9 @@ Type* SemanticAnalyzer::resolveType(TypeNode* node) {
     switch (node->kind) {
         case DataType::Integer: base = Types::Integer(); break;
         case DataType::Boolean: base = Types::Boolean(); break;
-        case DataType::Char: base = Types::Char(); break;
-        case DataType::String: base = Types::String(); break;
-        case DataType::Single: base = Types::Single(); break;
+        case DataType::Char:    base = Types::Char();    break;
+        case DataType::String:  base = Types::String();  break;
+        case DataType::Single:  base = Types::Single();  break;
         case DataType::UserType: {
             ClassRecord* cls = findClass(node->name);
             if (!cls) {
@@ -86,7 +84,7 @@ Type* SemanticAnalyzer::resolveType(TypeNode* node) {
             break;
         }
     }
-    // Dim a() As Integer: TypeNode хранит число измерений в arrayRank
+
     if (node->arrayRank > 0 && !base->isError()) base = Types::arrayOf(base, node->arrayRank);
 
     node->resolvedType = base;
@@ -99,7 +97,6 @@ void SemanticAnalyzer::declareMembers(ClassRecord* cls) {
     }
     for (MethodNode* method : cls->node->methods) declareMethod(cls, method);
 
-    // Если конструкторов нет, компилятор создаёт пустой конструктор по умолчанию (как и в VB)
     if (cls->constructors().empty()) {
         MethodRecord* ctor = new MethodRecord();
         ctor->name = "<init>";
@@ -108,7 +105,7 @@ void SemanticAnalyzer::declareMembers(ClassRecord* cls) {
         ctor->access = AccessModifier::Public;
         ctor->isConstructor = true;
         ctor->isSynthetic = true;
-        ctor->localCount = 1;            // ячейка 0 занята под this
+        ctor->localCount = 1;
         cls->methods["<init>"].push_back(ctor);
         cls->methodList.push_back(ctor);
     }
@@ -126,8 +123,7 @@ void SemanticAnalyzer::declareField(ClassRecord* cls, FieldNode* decl, VariableN
     field->line = node->line;
     field->access = decl->access;
     field->isConst = decl->kind == VarKind::Const;
-    field->isStatic = decl->isStatic || field->isConst;   // Const в VB неявно Shared
-    // Тип может быть не указан (Private x = 5): тогда он выводится из значения, это сделаем на шаге про выражения
+    field->isStatic = decl->isStatic || field->isConst;
     field->type = node->type ? resolveType(node->type) : nullptr;
 
     node->ref = field;
@@ -143,14 +139,13 @@ void SemanticAnalyzer::declareMethod(ClassRecord* cls, MethodNode* node) {
     method->isStatic = node->isStatic;
     method->isConstructor = node->isConstructor && !node->isStatic;
     if (node->isConstructor) {
-        method->name = node->isStatic ? "<clinit>" : "<init>";   // так конструкторы называются в JVM
+        method->name = node->isStatic ? "<clinit>" : "<init>";
     } else {
         method->name = node->name;
     }
     method->returnType = node->returnType ? resolveType(node->returnType) : Types::Void();
     node->ref = method;
 
-    // Параметры
     bool seenOptional = false;
     std::set<std::string> names;
     for (VariableNode* p : node->params) {
@@ -177,15 +172,13 @@ void SemanticAnalyzer::declareMethod(ClassRecord* cls, MethodNode* node) {
         typeError(node->line, "Shared constructor cannot have parameters");
     }
 
-    // Конфликты имён
     if (cls->fields.count(method->name)) {
         nameError(node->line, "'%s' is already declared as a field in class '%s'", method->name.c_str(), cls->name.c_str());
         return;
     }
     for (const MethodRecord* other : cls->methods[method->name]) {
         if (sameParams(*other, *method)) {
-            nameError(node->line, "Method '%s' is already declared in class '%s' with the same signature",
-                      method->displayName().c_str(), cls->name.c_str());
+            nameError(node->line, "Method '%s' is already declared in class '%s' with the same signature", method->displayName().c_str(), cls->name.c_str());
             return;
         }
     }
@@ -214,13 +207,12 @@ void SemanticAnalyzer::checkOverrides(ClassRecord* cls) {
     }
 }
 
-// Ищем точку входа: Shared Sub Main() или Shared Sub Main(args() As String). Она должна быть ровно одна.
 void SemanticAnalyzer::findEntryPoint() {
     std::vector<MethodRecord*> found;
-    bool misdeclared = false;   // метод с именем Main есть, но объявлен неправильно
+    bool misdeclared = false;
 
     for (ClassRecord* cls : classes) {
-        auto it = cls->methods.find("main");     // лексер приводит имена к нижнему регистру
+        auto it = cls->methods.find("main");
         if (it == cls->methods.end()) continue;
 
         for (MethodRecord* m : it->second) {

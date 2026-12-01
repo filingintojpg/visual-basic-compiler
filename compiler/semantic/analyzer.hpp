@@ -16,7 +16,7 @@
 
 // Several passes:
 //   1. Class records
-//   2. Members records and searching Main()
+//   2. Class members records and searching Main()
 //   3. TODO Method bodies
 class SemanticAnalyzer {
 public:
