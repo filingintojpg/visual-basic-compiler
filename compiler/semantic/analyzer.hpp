@@ -10,6 +10,8 @@
 
 #if defined(__GNUC__)
 #define PRINTF_FORMAT(format_index, args_index) __attribute__((format(printf, format_index, args_index)))
+#else
+#define PRINTF_FORMAT(format_index, args_index)
 #endif
 
 // Works in several passes
