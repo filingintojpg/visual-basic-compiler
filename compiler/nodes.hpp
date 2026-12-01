@@ -2,6 +2,11 @@
 #include <string>
 #include <vector>
 
+struct Type;
+struct ClassRecord;
+struct MethodRecord;
+struct VarRecord;
+
 /* Enums */
 
 enum class ExprType {
@@ -44,6 +49,8 @@ struct TypeNode : Node {
     std::string name;
 
     int arrayRank = 0;
+
+    Type* resolvedType = nullptr;
 
     TypeNode(DataType kind, std::string name = "") : kind(kind), name(name) {}
 };
@@ -106,6 +113,8 @@ struct VariableNode : Node {
     std::vector<ExprNode*> dimensions;
 
     bool isOptional = false;
+
+    VarRecord* ref = nullptr;
 };
 
 /* Statements */
@@ -185,6 +194,8 @@ struct MethodNode : Node {
     bool isConstructor = false;
 
     bool isSub() const { return returnType == nullptr; }
+
+    MethodRecord* ref = nullptr;
 };
 
 struct FieldNode : Node {
@@ -204,6 +215,8 @@ struct ClassNode : Node {
 
     std::vector<FieldNode*> fields;
     std::vector<MethodNode*> methods;
+
+    ClassRecord* ref = nullptr;
 };
 
 struct ProgramNode : Node {

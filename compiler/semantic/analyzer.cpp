@@ -68,7 +68,7 @@ void SemanticAnalyzer::resolveParents() {
 // TypeNode ("то, что написано") -> Type ("то, с чем работаем")
 Type* SemanticAnalyzer::resolveType(TypeNode* node) {
     if (!node) return nullptr;
-    if (node->resolved) return node->resolved;
+    if (node->resolvedType) return node->resolvedType;
 
     Type* base = nullptr;
     switch (node->kind) {
@@ -91,7 +91,7 @@ Type* SemanticAnalyzer::resolveType(TypeNode* node) {
     // Dim a() As Integer: TypeNode хранит число измерений в arrayRank
     if (node->arrayRank > 0 && !base->isError()) base = Types::arrayOf(base, node->arrayRank);
 
-    node->resolved = base;
+    node->resolvedType = base;
     return base;
 }
 
