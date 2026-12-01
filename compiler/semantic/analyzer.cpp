@@ -249,11 +249,11 @@ void SemanticAnalyzer::findEntryPoint() {
     }
 }
 
-/* ===== Сообщения об ошибках ===== */
+/* Error reporting */
 
 void SemanticAnalyzer::report(ErrorKind kind, int line, const char* format, va_list args) {
     char buffer[1024];
-    vsnprintf(buffer, sizeof(buffer), format, args);   // подставляем %s и т.п. в текст
+    vsnprintf(buffer, sizeof(buffer), format, args);
     diagnostics.error(kind, line, "%s", buffer);
 }
 
