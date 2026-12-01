@@ -2,11 +2,9 @@
 #include <cstdio>
 #include <set>
 
-/* ===== Точка входа ===== */
-
 bool SemanticAnalyzer::analyze(ProgramNode* program) {
-    declareClasses(program);                            // проход 1
-    resolveParents();                                   // проход 2
+    declareClasses(program);
+    resolveParents();
     for (ClassRecord* cls : classes) declareMembers(cls);
     for (ClassRecord* cls : classes) checkOverrides(cls);
     findEntryPoint();
