@@ -15,9 +15,9 @@
 #endif
 
 // Works in several passes
-//   1. Classes: make records for all classes
-//   2. Members: children, fields, method signatures, searching Main()
-//   3. Method bodies: TODO
+//   1. Class records
+//   2. Members records and searching Main()
+//   3. TODO Method bodies
 class SemanticAnalyzer {
 public:
     bool analyze(ProgramNode* program);
@@ -27,12 +27,6 @@ public:
     MethodRecord* entryPoint = nullptr;
 
 private:
-    void nameError(int line, const char* format, ...) PRINTF_FORMAT(3, 4);
-    void typeError(int line, const char* format, ...) PRINTF_FORMAT(3, 4);
-    void valueError(int line, const char* format, ...) PRINTF_FORMAT(3, 4);
-    void flowError(int line, const char* format, ...) PRINTF_FORMAT(3, 4);
-    void report(ErrorKind kind, int line, const char* format, va_list args);
-
     /* First pass */
     ClassRecord* findClass(const std::string& name) const;
     void declareClasses(ProgramNode* program);
@@ -45,6 +39,13 @@ private:
     void declareMethod(ClassRecord* cls, MethodNode* node);
     void checkOverrides(ClassRecord* cls);
     void findEntryPoint();
+
+    /* Error reporting */
+    void nameError(int line, const char* format, ...) PRINTF_FORMAT(3, 4);
+    void typeError(int line, const char* format, ...) PRINTF_FORMAT(3, 4);
+    void valueError(int line, const char* format, ...) PRINTF_FORMAT(3, 4);
+    void flowError(int line, const char* format, ...) PRINTF_FORMAT(3, 4);
+    void report(ErrorKind kind, int line, const char* format, va_list args);
 
     std::map<std::string, ClassRecord*> _classMap;
 };
