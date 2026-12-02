@@ -1,4 +1,5 @@
 #include "ast.hpp"
+#include "compiler/semantic/types.hpp"
 
 #include <cstdlib>
 #include <filesystem>
@@ -54,6 +55,9 @@ const char* expr_name(ExprType t) {
         case ExprType::Coalesce: return "If (coalesce)";
         case ExprType::New: return "New";
         case ExprType::Collection: return "Collection";
+        case ExprType::Call: return "Call";
+        case ExprType::Index: return "Index";
+        case ExprType::Convert: return "Convert";
     }
     return "?";
 }
@@ -198,6 +202,8 @@ private:
             case ExprType::Bool: label += e.boolValue ? " True" : " False"; break;
             case ExprType::Id: label += " " + e.text; break;
             case ExprType::MemberAccess: label += " ." + e.text; break;
+            case ExprType::Call: label += " " + e.text; break;
+            case ExprType::Convert: if (e.dtype) label += " -> " + e.dtype->name(); break;
             default: break;
         }
 
@@ -209,6 +215,14 @@ private:
             case ExprType::CallOrIndex:
                 opt_expr(id, e.left, "callee");
                 exprs(id, e.args, "args");
+                break;
+            case ExprType::Call:
+                opt_expr(id, e.left, "receiver");
+                exprs(id, e.args, "args");
+                break;
+            case ExprType::Index:
+                opt_expr(id, e.left, "indexed");
+                exprs(id, e.args, "indices");
                 break;
             case ExprType::Cast:
                 if (e.datatype) link(id, type(*e.datatype), "type");
