@@ -6,6 +6,7 @@ struct Type;
 struct ClassRecord;
 struct MethodRecord;
 struct VarRecord;
+struct Record;
 
 /* Enums */
 
@@ -16,7 +17,25 @@ enum class ExprType {
     AndOp, AndAlsoOp, OrOp, OrElseOp, IsOp, IsNotOp,
     UnaryMinusOp, UnaryPlusOp, NotOp,
     MemberAccess, CallOrIndex, Cast,
-    If, Coalesce, New, Collection
+    If, Coalesce, New, Collection,
+    Call, Index, Convert
+};
+
+enum class Resolved {
+    None,
+    Local,        // local variable or parameter: ref = LocalVarRecord
+    Field,        // instance field: ref = FieldRecord
+    StaticField,  // Shared field or constant: ref = FieldRecord
+    ClassRef,     // class name (valid only to the left of a dot): ref = ClassRecord
+    Call,         // call of an instance method (ExprType::Call): ref = MethodRecord
+    StaticCall,   // call of a Shared method (ExprType::Call): ref = MethodRecord
+    CtorCall,     // Me.New(...) / MyBase.New(...) (ExprType::Call): ref = MethodRecord
+    Index,        // indexing an array (ExprType::Index)
+    StringIndex,  // indexing a string, s(i) -> Char (ExprType::Index)
+    ArrayLength,  // arr.Length
+    NewObject,    // New Class(args): ref = MethodRecord (constructor)
+    NewArray,     // New T(n) {...}
+    ArrayLiteral  // {a, b, c}
 };
 
 enum class StmtType {
@@ -99,6 +118,11 @@ struct ExprNode : Node {
     bool hasInitializer = false;
 
     bool parenthesized = false;
+
+    Type* dtype = nullptr;
+    Resolved resolved = Resolved::None;
+    Record* ref = nullptr;
+    int localIndex = -1;
 
     ExprNode(ExprType type) : type(type) {}
 };
