@@ -6,7 +6,6 @@ bool SemanticAnalyzer::analyze(ProgramNode* program) {
     declareClasses(program);
     resolveParents();
     for (ClassRecord* cls : classes) declareMembers(cls);
-    for (ClassRecord* cls : classes) checkOverrides(cls);
     findEntryPoint();
     return !diagnostics.hasErrors();
 }
@@ -184,27 +183,6 @@ void SemanticAnalyzer::declareMethod(ClassRecord* cls, MethodNode* node) {
     }
     cls->methods[method->name].push_back(method);
     cls->methodList.push_back(method);
-}
-
-// Метод потомка с той же сигнатурой, что у метода предка, "переопределяет" его (в JVM все методы виртуальные).
-// Это допустимо, только если результат тот же, Shared совпадает и доступ не сужен.
-void SemanticAnalyzer::checkOverrides(ClassRecord* cls) {
-    if (!cls->parent) return;
-    for (MethodRecord* m : cls->methodList) {
-        if (m->name == "<init>" || m->name == "<clinit>") continue;
-        for (MethodRecord* base : cls->parent->findMethods(m->name)) {
-            if (!sameParams(*base, *m)) continue;
-
-            int line = m->node ? m->node->line : 0;
-            if (base->isStatic != m->isStatic) {
-                typeError(line, "Method '%s' cannot differ from the base method in being Shared", m->displayName().c_str());
-            } else if (!Types::same(base->returnType, m->returnType)) {
-                typeError(line, "Method '%s' overrides a base method with a different return type", m->displayName().c_str());
-            } else if (base->access != AccessModifier::Private && accessRank(m->access) < accessRank(base->access)) {
-                typeError(line, "Method '%s' cannot reduce the access of the base method", m->displayName().c_str());
-            }
-        }
-    }
 }
 
 void SemanticAnalyzer::findEntryPoint() {

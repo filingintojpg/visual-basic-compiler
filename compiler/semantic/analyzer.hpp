@@ -37,7 +37,6 @@ private:
     void declareMembers(ClassRecord* cls);
     void declareField(ClassRecord* cls, FieldNode* decl, VariableNode* node);
     void declareMethod(ClassRecord* cls, MethodNode* node);
-    void checkOverrides(ClassRecord* cls);
     void findEntryPoint();
 
     /* Error reporting */
