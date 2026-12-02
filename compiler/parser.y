@@ -157,7 +157,7 @@ class_member: field_declaration    { $$ = $1; }
 
 /* Fields */
 
-field_declaration: member_modifiers DIM SHARED var_declaration { $$ = create_field(VarKind::Dim, $1, true, $4); }
+field_declaration: member_modifiers DIM SHARED var_declaration { if ($1.isStatic) yyerror("Shared specified twice"); $$ = create_field(VarKind::Dim, $1, true, $4); }
                  | member_modifiers DIM var_declaration        { $$ = create_field(VarKind::Dim, $1, false, $3); }
                  | access_modifier CONST var_declaration       { $$ = create_field(VarKind::Const, modifiers($1, false), false, $3); }
                  | DIM SHARED var_declaration                  { $$ = create_field(VarKind::Dim, modifiers(AccessModifier::Private, false), true, $3); }
