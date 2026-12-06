@@ -3,6 +3,7 @@
 #include <map>
 #include <string>
 #include <vector>
+#include <unordered_map>
 #include "compiler/nodes.hpp"
 #include "compiler/semantic/diagnostics.hpp"
 #include "compiler/semantic/records.hpp"
@@ -17,7 +18,7 @@
 // Several passes:
 //   1. Class records
 //   2. Class members records and searching Main()
-//   3. TODO Method bodies
+//   3. Method bodies
 class SemanticAnalyzer {
 public:
     bool analyze(ProgramNode* program);
@@ -38,6 +39,56 @@ private:
     void declareField(ClassRecord* cls, FieldNode* decl, VariableNode* node);
     void declareMethod(ClassRecord* cls, MethodNode* node);
     void findEntryPoint();
+
+    /* Third pass */
+    /* Context of analysis of method */
+    struct Context {
+        ClassRecord* cls = nullptr;
+        MethodRecord* method = nullptr;
+        bool isStatic = false;
+        std::vector<std::unordered_map<std::string, LocalVarRecord*>> scopes;
+    };
+
+    /* What a lone name refers to */
+    struct NameLookup {
+        enum Kind { None, Local, Field, Methods, Class, Global } kind = None;
+        LocalVarRecord* local = nullptr;
+        FieldRecord* field = nullptr;
+        std::vector<MethodRecord*> methods;
+        ClassRecord* cls = nullptr;
+    };
+
+    /* What a.b refers to */
+    struct MemberLookup {
+        enum Kind { Failed, Field, Methods, CtorGroup, ArrayLength, ClassRef } kind = Failed;
+        FieldRecord* field = nullptr;
+        std::vector<MethodRecord*> methods;
+        ClassRecord* owner = nullptr;
+        ClassRecord* classRef = nullptr;
+        bool viaClass = false;
+        bool isMyBase = false;
+    };
+
+    /* Implicit conversions */
+    void wrapConvert(ExprNode* e, Type* target);
+    void coerce(ExprNode* e, Type* target);
+    bool checkAssignable(Type* target, ExprNode* value, int line, const char* context);
+
+    /* Expressions */
+    Type* analyzeExpr(Context& c, ExprNode* e, Type* expected = nullptr);
+    Type* valueExpr(Context& c, ExprNode* e, Type* expected = nullptr);
+    void requireInteger(Context& c, ExprNode* e, const char* what);
+    Type* analyzeId(Context& c, ExprNode* e);
+    Type* analyzeMember(Context& c, ExprNode* e);
+    NameLookup lookupName(Context& c, ExprNode* e);
+    MemberLookup lookupMember(Context& c, ExprNode* e);
+    Type* annotateField(Context& c, ExprNode* e, FieldRecord* field, bool viaClass);
+    LocalVarRecord* lookupLocal(Context& c, const std::string& name) const;
+    bool checkAccess(Context& c, AccessModifier access, ClassRecord* owner, const char* what, const std::string& name, int line);
+    ClassRecord* ownerClassOf(const Type* type) const;
+    Type* fieldType(FieldRecord* field, int line);
+    void analyzeFieldInit(FieldRecord* field);
+    bool isConstantExpr(const ExprNode* e) const;
 
     /* Error reporting */
     void nameError(int line, const char* format, ...) PRINTF_FORMAT(3, 4);
