@@ -197,18 +197,6 @@ SemanticAnalyzer::MemberLookup SemanticAnalyzer::lookupMember(Context& c, ExprNo
     MemberLookup r;
     ExprNode* left = e->left;
 
-    if (left->type == ExprType::Id && left->text == "system" && !left->dtype && !lookupLocal(c, "system") &&
-        !c.cls->findField("system") && !findClass("system")) {
-        left->dtype = Types::Void();
-        if (ClassRecord* builtin = Rtl::instance().find(e->text)) {
-            r.kind = MemberLookup::ClassRef;
-            r.classRef = builtin;
-        } else {
-            nameError(e->line, "'%s' is not a member of namespace 'System'", e->text.c_str());
-        }
-        return r;
-    }
-
     Type* leftType = analyzeExpr(c, left);
     if (leftType->isError()) {
         return r;
@@ -264,11 +252,6 @@ Type* SemanticAnalyzer::analyzeMember(Context& c, ExprNode* e) {
         case MemberLookup::ArrayLength:
             e->resolved = Resolved::ArrayLength;
             return Types::Integer();
-
-        case MemberLookup::ClassRef:
-            e->resolved = Resolved::ClassRef;
-            e->ref = r.classRef;
-            return r.classRef->type;
 
         case MemberLookup::Methods:
         case MemberLookup::CtorGroup:

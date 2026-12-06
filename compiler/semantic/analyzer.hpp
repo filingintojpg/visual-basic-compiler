@@ -60,11 +60,10 @@ private:
 
     /* What a.b refers to */
     struct MemberLookup {
-        enum Kind { Failed, Field, Methods, CtorGroup, ArrayLength, ClassRef } kind = Failed;
+        enum Kind { Failed, Field, Methods, CtorGroup, ArrayLength } kind = Failed;
         FieldRecord* field = nullptr;
         std::vector<MethodRecord*> methods;
         ClassRecord* owner = nullptr;
-        ClassRecord* classRef = nullptr;
         bool viaClass = false;
         bool isMyBase = false;
     };
