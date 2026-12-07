@@ -83,8 +83,10 @@ Type* SemanticAnalyzer::analyzeExpr(Context& c, ExprNode* e, [[maybe_unused]] Ty
             } else {
                 t = c.cls->parent->type;
             } break;
-        case ExprType::Id:           t = analyzeId(c, e);     break;
-        case ExprType::MemberAccess: t = analyzeMember(c, e); break;
+        case ExprType::Id:           t = analyzeId(c, e);          break;
+        case ExprType::MemberAccess: t = analyzeMember(c, e);      break;
+        case ExprType::CallOrIndex:  t = analyzeCallOrIndex(c, e); break;
+        case ExprType::New:          t = analyzeNew(c, e);         break;
         default: diagnostics.error(ErrorKind::Internal, e->line, "Expression kind %d is not supported yet", static_cast<int>(e->type)); break;
     }
     e->dtype = t;
@@ -174,9 +176,10 @@ Type* SemanticAnalyzer::analyzeId(Context& c, ExprNode* e) {
             e->ref = n.cls;
             return n.cls->type;
 
-        case NameLookup::Methods:
-            diagnostics.error(ErrorKind::Internal, e->line, "Method calls are not supported yet");
-            return Types::Error();
+        case NameLookup::Methods: {
+            std::vector<ExprNode*> noArgs;
+            return finishCall(c, e, n.methods, noArgs, e->text, false, true);
+        }
 
         case NameLookup::None:
             break;
@@ -253,10 +256,15 @@ Type* SemanticAnalyzer::analyzeMember(Context& c, ExprNode* e) {
             e->resolved = Resolved::ArrayLength;
             return Types::Integer();
 
-        case MemberLookup::Methods:
-        case MemberLookup::CtorGroup:
-            diagnostics.error(ErrorKind::Internal, e->line, "Method calls are not supported yet");
-            return Types::Error();
+        case MemberLookup::Methods: {
+            std::vector<ExprNode*> noArgs;
+            return finishCall(c, e, r.methods, noArgs, e->text, r.viaClass, false);
+        }
+        
+        case MemberLookup::CtorGroup: {
+            std::vector<ExprNode*> noArgs;
+            return finishCtorCall(c, e, r, noArgs);
+        }
 
         case MemberLookup::Failed:
             break;

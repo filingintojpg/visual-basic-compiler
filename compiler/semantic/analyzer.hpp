@@ -47,6 +47,8 @@ private:
         MethodRecord* method = nullptr;
         bool isStatic = false;
         std::vector<std::unordered_map<std::string, LocalVarRecord*>> scopes;
+        const StmtNode* firstStmt = nullptr;
+        const StmtNode* currentStmt = nullptr;
     };
 
     /* What a lone name refers to */
@@ -88,6 +90,16 @@ private:
     Type* fieldType(FieldRecord* field, int line);
     void analyzeFieldInit(FieldRecord* field);
     bool isConstantExpr(const ExprNode* e) const;
+
+    /* Calls, indexing, New */
+    Type* analyzeCallOrIndex(Context& c, ExprNode* e);
+    Type* analyzeNew(Context& c, ExprNode* e);
+    Type* finishCall(Context& c, ExprNode* e, const std::vector<MethodRecord*>& candidates, std::vector<ExprNode*>& args, const std::string& name, bool viaClass, bool implicitReceiver);
+    Type* finishCtorCall(Context& c, ExprNode* e, const MemberLookup& lookup, std::vector<ExprNode*>& args);
+    Type* finishIndex(Context& c, ExprNode* e, Type* calleeType);
+    MethodRecord* pickOverload(const std::vector<MethodRecord*>& candidates, const std::vector<ExprNode*>& args, int line, const std::string& name);
+    void applyArgs(MethodRecord* method, std::vector<ExprNode*>& args);
+    void markCall(ExprNode* e, const std::string& name);
 
     /* Error reporting */
     void nameError(int line, const char* format, ...) PRINTF_FORMAT(3, 4);
