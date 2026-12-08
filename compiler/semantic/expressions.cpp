@@ -52,7 +52,7 @@ void SemanticAnalyzer::requireInteger(Context& c, ExprNode* e, const char* what)
 
 /* Expressions */
 
-Type* SemanticAnalyzer::analyzeExpr(Context& c, ExprNode* e, [[maybe_unused]] Type* expected) {
+Type* SemanticAnalyzer::analyzeExpr(Context& c, ExprNode* e, Type* expected) {
     if (!e) {
         return Types::Error();
     }
@@ -83,11 +83,24 @@ Type* SemanticAnalyzer::analyzeExpr(Context& c, ExprNode* e, [[maybe_unused]] Ty
             } else {
                 t = c.cls->parent->type;
             } break;
-        case ExprType::Id:           t = analyzeId(c, e);          break;
-        case ExprType::MemberAccess: t = analyzeMember(c, e);      break;
-        case ExprType::CallOrIndex:  t = analyzeCallOrIndex(c, e); break;
-        case ExprType::New:          t = analyzeNew(c, e);         break;
-        default: diagnostics.error(ErrorKind::Internal, e->line, "Expression kind %d is not supported yet", static_cast<int>(e->type)); break;
+        case ExprType::Id:           t = analyzeId(c, e);                   break;
+        case ExprType::MemberAccess: t = analyzeMember(c, e);               break;
+        case ExprType::CallOrIndex:  t = analyzeCallOrIndex(c, e);          break;
+        case ExprType::New:          t = analyzeNew(c, e);                  break;
+        case ExprType::Cast:         t = analyzeCast(c, e);                 break;
+        case ExprType::If:           t = analyzeIf(c, e, expected);         break;
+        case ExprType::Coalesce:     t = analyzeCoalesce(c, e, expected);   break;
+        case ExprType::Collection:   t = analyzeCollection(c, e, expected); break;
+        case ExprType::UnaryMinusOp:
+        case ExprType::UnaryPlusOp:
+        case ExprType::NotOp:        t = analyzeUnary(c, e);                break;
+        default:
+            if (e->type >= ExprType::AddOp && e->type <= ExprType::IsNotOp) {
+                t = analyzeBinary(c, e);
+            } else {
+                diagnostics.error(ErrorKind::Internal, e->line, "Expression kind %d is not supported", static_cast<int>(e->type));
+            }
+            break;
     }
     e->dtype = t;
     return t;
@@ -260,7 +273,7 @@ Type* SemanticAnalyzer::analyzeMember(Context& c, ExprNode* e) {
             std::vector<ExprNode*> noArgs;
             return finishCall(c, e, r.methods, noArgs, e->text, r.viaClass, false);
         }
-        
+
         case MemberLookup::CtorGroup: {
             std::vector<ExprNode*> noArgs;
             return finishCtorCall(c, e, r, noArgs);

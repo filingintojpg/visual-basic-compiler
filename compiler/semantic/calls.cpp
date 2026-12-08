@@ -264,13 +264,12 @@ Type* SemanticAnalyzer::analyzeNew(Context& c, ExprNode* e) {
             typeError(e->line, "'New' with an initializer must create an array");
             return Types::Error();
         }
-        if (t->rank > 1 && !e->elements.empty()) {
-            typeError(e->line, "Array initializers are supported only for one-dimensional arrays");
+        if (t->rank == 1 && e->args.size() == 1 && e->args[0]->type == ExprType::Int && e->args[0]->intValue + 1 != static_cast<int>(e->elements.size())) {
+            typeError(e->line, "Array initializer has %d element(s), but the bound %d requires %d", static_cast<int>(e->elements.size()), e->args[0]->intValue, e->args[0]->intValue + 1);
             return Types::Error();
         }
-        for (ExprNode* el : e->elements) {
-            valueExpr(c, el, t->elem);
-            checkAssignable(t->elem, el, e->line, "array initializer");
+        if (!checkArrayInitializer(c, e->elements, t, e->line)) {
+            return Types::Error();
         }
         return t;
     }

@@ -1,0 +1,238 @@
+#include "compiler/semantic/analyzer.hpp"
+
+static const char* opName(ExprType t) {
+    switch (t) {
+        case ExprType::AddOp:        return "+";
+        case ExprType::SubOp:        return "-";
+        case ExprType::MulOp:        return "*";
+        case ExprType::DivOp:        return "/";
+        case ExprType::FloorDivOp:   return "\\";
+        case ExprType::ExpOp:        return "^";
+        case ExprType::StrConcatOp:  return "&";
+        case ExprType::ModOp:        return "Mod";
+        case ExprType::LtOp:         return "<";
+        case ExprType::GtOp:         return ">";
+        case ExprType::LteOp:        return "<=";
+        case ExprType::GteOp:        return ">=";
+        case ExprType::EqOp:         return "=";
+        case ExprType::NeqOp:        return "<>";
+        case ExprType::AndOp:        return "And";
+        case ExprType::AndAlsoOp:    return "AndAlso";
+        case ExprType::OrOp:         return "Or";
+        case ExprType::OrElseOp:     return "OrElse";
+        case ExprType::IsOp:         return "Is";
+        case ExprType::IsNotOp:      return "IsNot";
+        case ExprType::UnaryMinusOp: return "-";
+        case ExprType::UnaryPlusOp:  return "+";
+        case ExprType::NotOp:        return "Not";
+        default:                     return "?";
+    }
+}
+
+/* Conditions */
+
+void SemanticAnalyzer::requireBoolean(Context& c, ExprNode* e, const char* what) {
+    Type* t = valueExpr(c, e);
+    if (t->isError()) {
+        return;
+    }
+    if (Types::conversionRank(t, Types::Boolean()) == 0) {
+        typeError(e->line, "%s must be Boolean, got '%s'", what, t->name().c_str());
+    } else {
+        coerce(e, Types::Boolean());
+    }
+}
+
+/* Operators */
+
+Type* SemanticAnalyzer::analyzeUnary(Context& c, ExprNode* e) {
+    Type* a = valueExpr(c, e->operand);
+    if (a->isError()) {
+        return a;
+    }
+    if (e->type == ExprType::NotOp) {
+        if (a->kind == TypeKind::Boolean || a->kind == TypeKind::Integer) {
+            return a;
+        }
+    } else if (a->isNumeric()) {
+        return a;
+    }
+    typeError(e->line, "Operator '%s' is not defined for type '%s'", opName(e->type), a->name().c_str());
+    return Types::Error();
+}
+
+Type* SemanticAnalyzer::analyzeBinary(Context& c, ExprNode* e) {
+    Type* a = valueExpr(c, e->left);
+    Type* b = valueExpr(c, e->right);
+    if (a->isError() || b->isError()) {
+        return Types::Error();
+    }
+
+    auto bad = [&]() -> Type* {
+        typeError(e->line, "Operator '%s' is not defined for types '%s' and '%s'", opName(e->type), a->name().c_str(), b->name().c_str());
+        return Types::Error();
+    };
+
+    auto numericCommon = [&]() -> Type* {
+        Type* common = (a->kind == TypeKind::Single || b->kind == TypeKind::Single) ? Types::Single() : Types::Integer();
+        coerce(e->left, common);
+        coerce(e->right, common);
+        return common;
+    };
+
+    switch (e->type) {
+        case ExprType::AddOp:
+            if (a->kind == TypeKind::String && b->kind == TypeKind::String) {
+                return Types::String();
+            }
+            [[fallthrough]];
+        case ExprType::SubOp:
+        case ExprType::MulOp:
+        case ExprType::ModOp:
+            return (a->isNumeric() && b->isNumeric()) ? numericCommon() : bad();
+
+        case ExprType::DivOp:
+        case ExprType::ExpOp:
+            if (!a->isNumeric() || !b->isNumeric()) {
+                return bad();
+            }
+            coerce(e->left, Types::Single());
+            coerce(e->right, Types::Single());
+            return Types::Single();
+
+        case ExprType::FloorDivOp:
+            if (!a->isNumeric() || !b->isNumeric()) {
+                return bad();
+            }
+            coerce(e->left, Types::Integer());
+            coerce(e->right, Types::Integer());
+            return Types::Integer();
+
+        case ExprType::StrConcatOp: {
+            auto joinable = [](Type* t) { return t->isPrimitive() || t->kind == TypeKind::String; };
+            if (!joinable(a) || !joinable(b)) {
+                return bad();
+            }
+            coerce(e->left, Types::String());
+            coerce(e->right, Types::String());
+            return Types::String();
+        }
+
+        case ExprType::LtOp:
+        case ExprType::GtOp:
+        case ExprType::LteOp:
+        case ExprType::GteOp: {
+            Type* common = Types::common(a, b);
+            if (!common || !(common->isNumeric() || common->kind == TypeKind::String || common->kind == TypeKind::Char)) {
+                return bad();
+            }
+            coerce(e->left, common);
+            coerce(e->right, common);
+            return Types::Boolean();
+        }
+
+        case ExprType::EqOp:
+        case ExprType::NeqOp: {
+            Type* common = Types::common(a, b);
+            if (common && (common->isPrimitive() || common->kind == TypeKind::String)) {
+                coerce(e->left, common);
+                coerce(e->right, common);
+                return Types::Boolean();
+            }
+            typeError(e->line, "Operator '%s' is not defined for types '%s' and '%s'", opName(e->type), a->name().c_str(), b->name().c_str());
+            return Types::Error();
+        }
+
+        case ExprType::IsOp:
+        case ExprType::IsNotOp:
+            if (!a->isReference() || !b->isReference()) {
+                typeError(e->line, "Operator '%s' requires reference types, got '%s' and '%s'", opName(e->type), a->name().c_str(), b->name().c_str());
+                return Types::Error();
+            }
+            return (a->isAssignableFrom(b) || b->isAssignableFrom(a)) ? Types::Boolean() : bad();
+
+        case ExprType::AndOp:
+        case ExprType::OrOp:
+            if (a->kind == TypeKind::Boolean && b->kind == TypeKind::Boolean) {
+                return Types::Boolean();
+            }
+            if (a->kind == TypeKind::Integer && b->kind == TypeKind::Integer) {
+                return Types::Integer();
+            }
+            return bad();
+
+        case ExprType::AndAlsoOp:
+        case ExprType::OrElseOp:
+            if (Types::conversionRank(a, Types::Boolean()) == 0 || Types::conversionRank(b, Types::Boolean()) == 0) {
+                return bad();
+            }
+            coerce(e->left, Types::Boolean());
+            coerce(e->right, Types::Boolean());
+            return Types::Boolean();
+
+        default:
+            diagnostics.error(ErrorKind::Internal, e->line, "Unhandled operator kind %d", static_cast<int>(e->type));
+            return Types::Error();
+    }
+}
+
+/* Casts */
+
+static bool castable(Type* from, Type* to) {
+    if (from->isError() || to->isError() || Types::conversionRank(from, to) > 0) {
+        return true;
+    }
+    return from->isArray() && to->isArray() && (to->isAssignableFrom(from) || from->isAssignableFrom(to));
+}
+
+Type* SemanticAnalyzer::analyzeCast(Context& c, ExprNode* e) {
+    Type* target = resolveType(e->datatype);
+    Type* from = valueExpr(c, e->operand);
+    if (!target || target->isError() || from->isError()) {
+        return Types::Error();
+    }
+    if (!castable(from, target)) {
+        typeError(e->line, "Cannot convert '%s' to '%s'", from->name().c_str(), target->name().c_str());
+        return Types::Error();
+    }
+    e->type = ExprType::Convert;
+    return target;
+}
+
+/* If(cond, a, b) and If(a, b) */
+
+Type* SemanticAnalyzer::analyzeIf(Context& c, ExprNode* e, Type* expected) {
+    requireBoolean(c, e->condition, "If condition");
+    Type* a = valueExpr(c, e->then_expr, expected);
+    Type* b = valueExpr(c, e->else_expr, expected);
+    if (a->isError() || b->isError()) {
+        return Types::Error();
+    }
+    Type* common = Types::common(a, b);
+    if (!common) {
+        typeError(e->line, "If: operands of types '%s' and '%s' have no common type", a->name().c_str(), b->name().c_str());
+        return Types::Error();
+    }
+    coerce(e->then_expr, common);
+    coerce(e->else_expr, common);
+    return common;
+}
+
+Type* SemanticAnalyzer::analyzeCoalesce(Context& c, ExprNode* e, Type* expected) {
+    Type* a = valueExpr(c, e->left, expected);
+    Type* b = valueExpr(c, e->right, expected);
+    if (a->isError() || b->isError()) {
+        return Types::Error();
+    }
+    if (!a->isReference()) {
+        typeError(e->line, "First operand of If(a, b) must be a reference type, not '%s'", a->name().c_str());
+        return Types::Error();
+    }
+    Type* common = Types::common(a, b);
+    if (!common) {
+        typeError(e->line, "If: operands of types '%s' and '%s' have no common type", a->name().c_str(), b->name().c_str());
+        return Types::Error();
+    }
+    coerce(e->right, common);
+    return common;
+}

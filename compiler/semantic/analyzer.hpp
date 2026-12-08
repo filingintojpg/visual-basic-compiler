@@ -101,6 +101,14 @@ private:
     void applyArgs(MethodRecord* method, std::vector<ExprNode*>& args);
     void markCall(ExprNode* e, const std::string& name);
 
+    /* Operators */
+    void requireBoolean(Context& c, ExprNode* e, const char* what);
+    Type* analyzeUnary(Context& c, ExprNode* e);
+    Type* analyzeBinary(Context& c, ExprNode* e);
+    Type* analyzeCast(Context& c, ExprNode* e);
+    Type* analyzeIf(Context& c, ExprNode* e, Type* expected);
+    Type* analyzeCoalesce(Context& c, ExprNode* e, Type* expected);
+
     /* Error reporting */
     void nameError(int line, const char* format, ...) PRINTF_FORMAT(3, 4);
     void typeError(int line, const char* format, ...) PRINTF_FORMAT(3, 4);
