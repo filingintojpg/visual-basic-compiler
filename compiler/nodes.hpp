@@ -139,6 +139,8 @@ struct VariableNode : Node {
     bool isOptional = false;
 
     VarRecord* ref = nullptr;
+    Type* dtype = nullptr;
+    int localIndex = -1;
 };
 
 /* Statements */
