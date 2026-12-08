@@ -109,6 +109,12 @@ private:
     Type* analyzeIf(Context& c, ExprNode* e, Type* expected);
     Type* analyzeCoalesce(Context& c, ExprNode* e, Type* expected);
 
+    /* Arrays */
+    Type* analyzeCollection(Context& c, ExprNode* e, Type* expected);
+    Type* inferLiteral(Context& c, ExprNode* literal, int& rank);
+    bool checkArrayInitializer(Context& c, const std::vector<ExprNode*>& elements, Type* arrayType, int line);
+    bool checkInitLevel(Context& c, const std::vector<ExprNode*>& elements, Type* elemType, int rank, int level, std::vector<size_t>& sizes, int line);
+
     /* Error reporting */
     void nameError(int line, const char* format, ...) PRINTF_FORMAT(3, 4);
     void typeError(int line, const char* format, ...) PRINTF_FORMAT(3, 4);
