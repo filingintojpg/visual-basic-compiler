@@ -49,6 +49,7 @@ private:
         std::vector<std::unordered_map<std::string, LocalVarRecord*>> scopes;
         const StmtNode* firstStmt = nullptr;
         const StmtNode* currentStmt = nullptr;
+        size_t returnCount = 0;
     };
 
     /* What a lone name refers to */
@@ -100,6 +101,18 @@ private:
     MethodRecord* pickOverload(const std::vector<MethodRecord*>& candidates, const std::vector<ExprNode*>& args, int line, const std::string& name);
     void applyArgs(MethodRecord* method, std::vector<ExprNode*>& args);
     void markCall(ExprNode* e, const std::string& name);
+
+    /* Bodies and statements */
+    void analyzeClass(ClassRecord* cls);
+    void analyzeMethod(MethodRecord* method);
+    void resolveImplicitBaseCtor(MethodRecord* ctor, int line);
+    LocalVarRecord* declareLocal(Context& c, const std::string& name, Type* type, bool isConst, int line);
+    ExprNode* cloneExpr(const ExprNode* e) const;
+    void analyzeBlock(Context& c, Block& block, bool newScope = true);
+    void analyzeStmt(Context& c, StmtNode* s);
+    void analyzeVarDecl(Context& c, StmtNode* s);
+    void analyzeAssignment(Context& c, StmtNode* s);
+    void analyzeReturn(Context& c, StmtNode* s);
 
     /* Operators */
     void requireBoolean(Context& c, ExprNode* e, const char* what);

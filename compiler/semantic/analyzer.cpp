@@ -7,6 +7,7 @@ bool SemanticAnalyzer::analyze(ProgramNode* program) {
     resolveParents();
     for (ClassRecord* cls : classes) declareMembers(cls);
     findEntryPoint();
+    for (ClassRecord* cls : classes) analyzeClass(cls);
     return !diagnostics.hasErrors();
 }
 
