@@ -204,6 +204,10 @@ struct StmtNode : Node {
     VarKind var_type = VarKind::Dim;
     std::vector<VariableNode*> declarators;
 
+    Type* dtype = nullptr;
+    int localIndex = -1;
+    int tempIndex = -1;
+
     StmtNode(StmtType type) : type(type) {}
 };
 
