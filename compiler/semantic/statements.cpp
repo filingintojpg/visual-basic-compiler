@@ -73,9 +73,21 @@ void SemanticAnalyzer::analyzeStmt(Context& c, StmtNode* s) {
         case StmtType::Assignment: analyzeAssignment(c, s); break;
         case StmtType::VarDecl:    analyzeVarDecl(c, s);    break;
         case StmtType::Return:     analyzeReturn(c, s);     break;
-        default:
-            diagnostics.error(ErrorKind::Internal, s->line, "Statement kind %d is not supported yet", static_cast<int>(s->type));
-            break;
+        case StmtType::If:         analyzeIf(c, s);         break;
+        case StmtType::While:      analyzeWhile(c, s);      break;
+        case StmtType::Do:         analyzeDo(c, s);         break;
+        case StmtType::For:        analyzeFor(c, s);        break;
+        case StmtType::ForEach:    analyzeForEach(c, s);    break;
+        case StmtType::Select:     analyzeSelect(c, s);     break;
+        case StmtType::ContinueDo:
+        case StmtType::ContinueFor:
+        case StmtType::ContinueWhile:
+        case StmtType::ExitDo:
+        case StmtType::ExitFor:
+        case StmtType::ExitWhile:
+        case StmtType::ExitSelect:
+        case StmtType::ExitFunction:
+        case StmtType::ExitSub:    analyzeJump(c, s);       break;
     }
 }
 
