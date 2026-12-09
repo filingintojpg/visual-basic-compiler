@@ -41,6 +41,8 @@ private:
     void findEntryPoint();
 
     /* Third pass */
+    enum class LoopKind { Do, For, While, Select };
+
     /* Context of analysis of method */
     struct Context {
         ClassRecord* cls = nullptr;
