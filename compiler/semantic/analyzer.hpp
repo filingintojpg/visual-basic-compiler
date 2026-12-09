@@ -116,6 +116,13 @@ private:
     void analyzeVarDecl(Context& c, StmtNode* s);
     void analyzeAssignment(Context& c, StmtNode* s);
     void analyzeReturn(Context& c, StmtNode* s);
+    void analyzeIf(Context& c, StmtNode* s);
+    void analyzeWhile(Context& c, StmtNode* s);
+    void analyzeDo(Context& c, StmtNode* s);
+    void analyzeFor(Context& c, StmtNode* s);
+    void analyzeForEach(Context& c, StmtNode* s);
+    void analyzeSelect(Context& c, StmtNode* s);
+    void analyzeJump(Context& c, StmtNode* s);
 
     /* Operators */
     void requireBoolean(Context& c, ExprNode* e, const char* what);
