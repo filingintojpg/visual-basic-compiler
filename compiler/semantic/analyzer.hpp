@@ -52,6 +52,7 @@ private:
         const StmtNode* firstStmt = nullptr;
         const StmtNode* currentStmt = nullptr;
         size_t returnCount = 0;
+        std::vector<LoopKind> loops;
     };
 
     /* What a lone name refers to */
