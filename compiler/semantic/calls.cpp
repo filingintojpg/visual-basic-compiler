@@ -99,6 +99,7 @@ Type* SemanticAnalyzer::finishCall(Context& c, ExprNode* e, const std::vector<Me
     applyArgs(m, args);
     e->resolved = m->isStatic ? Resolved::StaticCall : Resolved::Call;
     e->ref = m;
+    touchMethod(c, m);
     markCall(e, name);
     return m->returnType;
 }
@@ -145,6 +146,7 @@ Type* SemanticAnalyzer::finishCtorCall(Context& c, ExprNode* e, const MemberLook
     }
     e->resolved = Resolved::CtorCall;
     e->ref = ctor;
+    touchMethod(c, ctor);
     markCall(e, "new");
     return Types::Void();
 }
@@ -254,6 +256,7 @@ Type* SemanticAnalyzer::analyzeNew(Context& c, ExprNode* e) {
     if (!t || t->isError()) {
         return Types::Error();
     }
+    touchType(c, t);
 
     if (e->hasInitializer) {
         e->resolved = Resolved::NewArray;
@@ -306,5 +309,6 @@ Type* SemanticAnalyzer::analyzeNew(Context& c, ExprNode* e) {
     applyArgs(ctor, e->args);
     e->resolved = Resolved::NewObject;
     e->ref = ctor;
+    touchMethod(c, ctor);
     return t;
 }

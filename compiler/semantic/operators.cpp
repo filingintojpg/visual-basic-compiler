@@ -195,6 +195,7 @@ Type* SemanticAnalyzer::analyzeCast(Context& c, ExprNode* e) {
         typeError(e->line, "Cannot convert '%s' to '%s'", from->name().c_str(), target->name().c_str());
         return Types::Error();
     }
+    touchType(c, target);
     e->type = ExprType::Convert;
     return target;
 }

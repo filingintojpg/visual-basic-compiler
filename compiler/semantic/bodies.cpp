@@ -1,6 +1,7 @@
 #include "compiler/semantic/analyzer.hpp"
 
 void SemanticAnalyzer::analyzeClass(ClassRecord* cls) {
+    registerClassHeader(cls);
     for (FieldRecord* field : cls->fieldList) {
         analyzeFieldInit(field);
     }
@@ -96,8 +97,7 @@ void SemanticAnalyzer::resolveImplicitBaseCtor(MethodRecord* ctor, int line) {
         }
     }
     if (!chosen) {
-        nameError(line, "Class '%s' has no constructor that can be called without arguments; call MyBase.New explicitly",
-                  parent->name.c_str());
+        nameError(line, "Class '%s' has no constructor that can be called without arguments; call MyBase.New explicitly", parent->name.c_str());
         return;
     }
     if (chosen->access == AccessModifier::Private) {
@@ -105,4 +105,5 @@ void SemanticAnalyzer::resolveImplicitBaseCtor(MethodRecord* ctor, int line) {
         return;
     }
     ctor->baseCtor = chosen;
+    ctor->owner->pool.methodRef(parent->jvmName, chosen->name, chosen->descriptor());
 }

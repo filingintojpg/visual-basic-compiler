@@ -102,6 +102,7 @@ Type* SemanticAnalyzer::analyzeExpr(Context& c, ExprNode* e, Type* expected) {
             }
             break;
     }
+    touchLiteral(c, e);
     e->dtype = t;
     return t;
 }
@@ -182,6 +183,7 @@ Type* SemanticAnalyzer::analyzeId(Context& c, ExprNode* e) {
         case NameLookup::Global:
             e->resolved = Resolved::StaticField;
             e->ref = n.field;
+            touchField(c, n.field);
             return n.field->type;
 
         case NameLookup::Class:
@@ -293,7 +295,9 @@ Type* SemanticAnalyzer::annotateField(Context& c, ExprNode* e, FieldRecord* fiel
     }
     e->resolved = field->isStatic ? Resolved::StaticField : Resolved::Field;
     e->ref = field;
-    return fieldType(field, e->line);
+    Type* t = fieldType(field, e->line);
+    touchField(c, field);
+    return t;
 }
 
 bool SemanticAnalyzer::checkAccess(Context& c, AccessModifier access, ClassRecord* owner, const char* what, const std::string& name, int line) {
@@ -366,6 +370,7 @@ void SemanticAnalyzer::analyzeFieldInit(FieldRecord* field) {
         }
     }
 
+    touchField(c, field);
     field->initializing = false;
     field->initDone = true;
 }
