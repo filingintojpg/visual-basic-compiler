@@ -138,6 +138,13 @@ private:
     bool checkArrayInitializer(Context& c, const std::vector<ExprNode*>& elements, Type* arrayType, int line);
     bool checkInitLevel(Context& c, const std::vector<ExprNode*>& elements, Type* elemType, int rank, int level, std::vector<size_t>& sizes, int line);
 
+    /* Constant pool */
+    void registerClassHeader(ClassRecord* cls);
+    void touchType(Context& c, Type* type);
+    void touchField(Context& c, FieldRecord* field);
+    void touchMethod(Context& c, MethodRecord* method);
+    void touchLiteral(Context& c, ExprNode* e);
+
     /* Error reporting */
     void nameError(int line, const char* format, ...) PRINTF_FORMAT(3, 4);
     void typeError(int line, const char* format, ...) PRINTF_FORMAT(3, 4);
