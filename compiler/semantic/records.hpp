@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 #include "compiler/nodes.hpp"
+#include "compiler/semantic/constant_pool.hpp"
 #include "compiler/semantic/types.hpp"
 
 struct Record {
@@ -73,6 +74,7 @@ struct ClassRecord : Record {
     ClassRecord* parent = nullptr;
     AccessModifier access = AccessModifier::Public;
     bool isBuiltin = false;
+    ConstantPool pool;
 
     std::map<std::string, FieldRecord*> fields;
     std::vector<FieldRecord*> fieldList;
