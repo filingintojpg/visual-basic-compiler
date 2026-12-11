@@ -2,7 +2,7 @@
 #include <cstdio>
 #include <set>
 
-bool SemanticAnalyzer::analyze(ProgramNode* program) {
+int SemanticAnalyzer::analyze(ProgramNode* program) {
     declareClasses(program);
     resolveParents();
     for (ClassRecord* cls : classes) declareMembers(cls);
@@ -13,7 +13,7 @@ bool SemanticAnalyzer::analyze(ProgramNode* program) {
             diagnostics.error(ErrorKind::Codegen, cls->node->line, "Too many constants in class '%s'", cls->name.c_str());
         }
     }
-    return !diagnostics.hasErrors();
+    return !diagnostics.count();
 }
 
 /* Pass 1: classes records */
