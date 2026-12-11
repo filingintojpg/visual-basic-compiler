@@ -77,7 +77,7 @@ void SemanticAnalyzer::analyzeMethod(MethodRecord* method) {
         resolveImplicitBaseCtor(method, node->line);
     }
 
-    if (method->returnType->kind != TypeKind::Void && c.returnCount == 0) {
+    if (method->returnType->kind != TypeKind::Void && !method->returnType->isError() && c.returnCount == 0) {
         flowError(node->line, "Function '%s' must return a value of type '%s'", node->name.c_str(), method->returnType->name().c_str());
     }
     if (method->localCount >= 65535) {
