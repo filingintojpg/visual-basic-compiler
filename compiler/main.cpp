@@ -7,6 +7,7 @@ extern bool DEBUG_LEXER;
 extern bool DEBUG_LEXER_BY_LINE;
 extern bool DEBUG_LEXER_EOL;
 extern bool DEBUG_PARSER_AST;
+bool DEBUG_SEMANTICS_AST;
 
 extern int yydebug;
 extern int yyparse();
@@ -23,7 +24,9 @@ void setDebugOptions() {
     DEBUG_LEXER_EOL = false;
 
     yydebug = 0;
-    DEBUG_PARSER_AST = true;
+    DEBUG_PARSER_AST = false;
+
+    DEBUG_SEMANTICS_AST = true;
 }
 
 int main(int argc, char* argv[]) {
@@ -47,7 +50,7 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    if (DEBUG_PARSER_AST) {
+    if (DEBUG_PARSER_AST && !DEBUG_SEMANTICS_AST) {
         render_ast(program_root, argv[1]);
     }
 
@@ -55,6 +58,10 @@ int main(int argc, char* argv[]) {
     if (!analyzer.analyze(program_root)) {
         analyzer.diagnostics.print();
         return 1;
+    }
+
+    if (DEBUG_SEMANTICS_AST) {
+        render_ast(program_root, argv[1]);
     }
 
     return 0;
