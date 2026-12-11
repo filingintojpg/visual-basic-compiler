@@ -27,7 +27,6 @@ ID          ({LETTER}|_[a-zA-Z0-9_])[a-zA-Z0-9_]*
     bool DEBUG_LEXER;
     bool DEBUG_LEXER_BY_LINE;
     bool DEBUG_LEXER_EOL;
-
     int lexerErrors = 0;
 
     void lexprint(int line, const char *format, ...);
