@@ -12,6 +12,20 @@ void SemanticAnalyzer::wrapConvert(ExprNode* e, Type* target) {
     e->dtype = target;
 }
 
+void SemanticAnalyzer::makeDefaultLiteral(ExprNode* e, Type* type) {
+    switch (type->kind) {
+        case TypeKind::Integer: e->type = ExprType::Int;   break;
+        case TypeKind::Single:  e->type = ExprType::Float; break;
+        case TypeKind::Boolean: e->type = ExprType::Bool;  break;
+        default:                e->type = ExprType::Char;  break;
+    }
+    e->intValue = 0;
+    e->floatValue = 0.0f;
+    e->charValue = 0;
+    e->boolValue = false;
+    e->dtype = type;
+}
+
 void SemanticAnalyzer::coerce(ExprNode* e, Type* target) {
     if (!target || !e->dtype || e->dtype->isError() || target->isError()) {
         return;
@@ -21,6 +35,10 @@ void SemanticAnalyzer::coerce(ExprNode* e, Type* target) {
         return;
     }
     if (from->isReference() && target->isAssignableFrom(from)) {
+        return;
+    }
+    if (from->kind == TypeKind::Null && target->isPrimitive()) {
+        makeDefaultLiteral(e, target);
         return;
     }
     if (Types::conversionRank(from, target) > 0) {

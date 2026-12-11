@@ -278,12 +278,7 @@ Type* SemanticAnalyzer::analyzeNew(Context& c, ExprNode* e) {
     }
 
     if (t->isPrimitive() && e->args.empty()) {
-        switch (t->kind) {
-            case TypeKind::Integer: e->type = ExprType::Int;   break;
-            case TypeKind::Single:  e->type = ExprType::Float; break;
-            case TypeKind::Boolean: e->type = ExprType::Bool;  break;
-            default:                e->type = ExprType::Char;  break;
-        }
+        makeDefaultLiteral(e, t);
         return t;
     }
 

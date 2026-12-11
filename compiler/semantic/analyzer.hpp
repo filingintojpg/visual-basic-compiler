@@ -79,6 +79,7 @@ private:
 
     /* Implicit conversions */
     void wrapConvert(ExprNode* e, Type* target);
+    void makeDefaultLiteral(ExprNode* e, Type* type);
     void coerce(ExprNode* e, Type* target);
     bool checkAssignable(Type* target, ExprNode* value, int line, const char* context);
 

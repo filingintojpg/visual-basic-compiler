@@ -84,6 +84,7 @@ int Types::conversionRank(const Type* from, const Type* to) {
     if (!from || !to || from->isError() || to->isError()) return 3;
     if (same(from, to)) return 3;
     if (to->isAssignableFrom(from)) return 2;
+    if (from->kind == TypeKind::Null && to->isPrimitive()) return 2;
 
     switch (to->kind) {
         case TypeKind::Integer:
