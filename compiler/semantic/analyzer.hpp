@@ -15,9 +15,6 @@
 #define PRINTF_FORMAT(format_index, args_index)
 #endif
 
-bool DEBUG_SEMANTIC_AST;
-int semanticErrors = 0;
-
 // Several passes:
 //   1. Class records
 //   2. Class members records and searching Main()

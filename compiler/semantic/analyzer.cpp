@@ -2,6 +2,9 @@
 #include <cstdio>
 #include <set>
 
+bool DEBUG_SEMANTIC_AST;
+int semanticErrors = 0;
+
 int SemanticAnalyzer::analyze(ProgramNode* program) {
     declareClasses(program);
     resolveParents();
