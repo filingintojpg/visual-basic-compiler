@@ -16,7 +16,7 @@ int SemanticAnalyzer::analyze(ProgramNode* program) {
             diagnostics.error(ErrorKind::Codegen, cls->node->line, "Too many constants in class '%s'", cls->name.c_str());
         }
     }
-    return !diagnostics.count();
+    return diagnostics.count();
 }
 
 /* Pass 1: classes records */
