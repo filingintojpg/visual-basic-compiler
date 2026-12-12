@@ -30,13 +30,11 @@ struct LocalVarRecord : VarRecord {
 struct FieldRecord : VarRecord {
     ClassRecord* owner = nullptr;
     bool isStatic = false;
-    bool isBuiltin = false; // field of a class from RTL
     AccessModifier access = AccessModifier::Private;
     VariableNode* node = nullptr;
 
-    // type is being inferred from the initializer
-    bool initializing = false;
-    bool initDone = false;
+    enum InitState { NotStarted, InProgress, Done };
+    InitState initState = NotStarted;
 };
 
 struct MethodRecord : Record {
@@ -49,7 +47,6 @@ struct MethodRecord : Record {
     bool isConstructor = false;
     bool isVariadic = false; // RTL-only: any arguments after declared parameters
     bool isSynthetic = false; // default constructor created by compiler for classes without explicit constructors
-    bool isBuiltin = false;
     MethodNode* node = nullptr;
 
     // for constructors: which base constructor is called
@@ -93,4 +90,3 @@ struct ClassRecord : Record {
 };
 
 bool sameParams(const MethodRecord& a, const MethodRecord& b);
-int accessRank(AccessModifier access);

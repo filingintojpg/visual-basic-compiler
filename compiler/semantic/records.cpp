@@ -107,12 +107,3 @@ bool sameParams(const MethodRecord& a, const MethodRecord& b) {
     }
     return true;
 }
-
-int accessRank(AccessModifier access) {
-    switch (access) {
-        case AccessModifier::Private:   return 0;
-        case AccessModifier::Protected: return 1;
-        case AccessModifier::Public:    return 2;
-    }
-    return 2;
-}

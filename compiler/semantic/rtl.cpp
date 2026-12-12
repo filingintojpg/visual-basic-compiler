@@ -7,7 +7,6 @@ static MethodRecord* addMethod(ClassRecord* cls, const std::string& name, Type* 
     m->owner = cls;
     m->returnType = returnType;
     m->isStatic = isStatic;
-    m->isBuiltin = true;
     m->isVariadic = isVariadic;
 
     int number = 0;
@@ -30,9 +29,8 @@ static FieldRecord* addField(ClassRecord* cls, const std::string& name, Type* ty
     f->owner = cls;
     f->isStatic = isStatic;
     f->isConst = true;
-    f->isBuiltin = true;
     f->access = AccessModifier::Public;
-    f->initDone = true;
+    f->initState = FieldRecord::Done;
     cls->fields[name] = f;
     cls->fieldList.push_back(f);
     return f;
