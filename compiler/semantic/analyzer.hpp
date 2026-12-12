@@ -83,7 +83,11 @@ private:
     /* Expressions */
     Type* analyzeExpr(Context& c, ExprNode* e, Type* expected = nullptr);
     Type* valueExpr(Context& c, ExprNode* e, Type* expected = nullptr);
-    void requireInteger(Context& c, ExprNode* e, const char* what);
+    void requireConvertible(Context& c, ExprNode* e, Type* target, const char* what);
+    void requireInteger(Context& c, ExprNode* e, const char* what) { requireConvertible(c, e, Types::Integer(), what); }
+    void requireBoolean(Context& c, ExprNode* e, const char* what) { requireConvertible(c, e, Types::Boolean(), what); }
+    Type* analyzeInitializer(Context& c, VariableNode* v, Type* declared, bool isConst, const char* kind);
+    bool analyzeArgs(Context& c, std::vector<ExprNode*>& args);
     Type* analyzeId(Context& c, ExprNode* e);
     Type* analyzeMember(Context& c, ExprNode* e);
     NameLookup lookupName(Context& c, ExprNode* e);
@@ -126,11 +130,10 @@ private:
     void analyzeJump(Context& c, StmtNode* s);
 
     /* Operators */
-    void requireBoolean(Context& c, ExprNode* e, const char* what);
     Type* analyzeUnary(Context& c, ExprNode* e);
     Type* analyzeBinary(Context& c, ExprNode* e);
     Type* analyzeCast(Context& c, ExprNode* e);
-    Type* analyzeIf(Context& c, ExprNode* e, Type* expected);
+    Type* analyzeIfExpr(Context& c, ExprNode* e, Type* expected);
     Type* analyzeCoalesce(Context& c, ExprNode* e, Type* expected);
 
     /* Arrays */

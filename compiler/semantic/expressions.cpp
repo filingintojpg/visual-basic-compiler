@@ -56,15 +56,15 @@ bool SemanticAnalyzer::checkAssignable(Type* target, ExprNode* value, int line, 
     return true;
 }
 
-void SemanticAnalyzer::requireInteger(Context& c, ExprNode* e, const char* what) {
+void SemanticAnalyzer::requireConvertible(Context& c, ExprNode* e, Type* target, const char* what) {
     Type* t = valueExpr(c, e);
     if (t->isError()) {
         return;
     }
-    if (Types::conversionRank(t, Types::Integer()) == 0) {
-        typeError(e->line, "%s must be Integer, got '%s'", what, t->name().c_str());
+    if (Types::conversionRank(t, target) == 0) {
+        typeError(e->line, "%s must be %s, got '%s'", what, target->name().c_str(), t->name().c_str());
     } else {
-        coerce(e, Types::Integer());
+        coerce(e, target);
     }
 }
 
@@ -106,7 +106,7 @@ Type* SemanticAnalyzer::analyzeExpr(Context& c, ExprNode* e, Type* expected) {
         case ExprType::CallOrIndex:  t = analyzeCallOrIndex(c, e);          break;
         case ExprType::New:          t = analyzeNew(c, e);                  break;
         case ExprType::Cast:         t = analyzeCast(c, e);                 break;
-        case ExprType::If:           t = analyzeIf(c, e, expected);         break;
+        case ExprType::If:           t = analyzeIfExpr(c, e, expected);     break;
         case ExprType::Coalesce:     t = analyzeCoalesce(c, e, expected);   break;
         case ExprType::Collection:   t = analyzeCollection(c, e, expected); break;
         case ExprType::UnaryMinusOp:
@@ -333,7 +333,7 @@ bool SemanticAnalyzer::checkAccess(Context& c, AccessModifier access, ClassRecor
 
 Type* SemanticAnalyzer::fieldType(FieldRecord* field, int line) {
     if (!field->type) {
-        if (field->initializing) {
+        if (field->initState == FieldRecord::InProgress) {
             typeError(line, "Type of field '%s' depends on itself", field->name.c_str());
             field->type = Types::Error();
         } else {
@@ -344,53 +344,53 @@ Type* SemanticAnalyzer::fieldType(FieldRecord* field, int line) {
 }
 
 void SemanticAnalyzer::analyzeFieldInit(FieldRecord* field) {
-    if (field->initDone || field->initializing || field->isBuiltin) {
+    if (field->initState != FieldRecord::NotStarted) {
         return;
     }
-    field->initializing = true;
+    field->initState = FieldRecord::InProgress;
 
     Context c;
     c.cls = field->owner;
     c.isStatic = field->isStatic;
     c.scopes.emplace_back();
 
-    VariableNode* node = field->node;
-    int line = node->line;
-    Type* declared = field->type;
+    field->type = analyzeInitializer(c, field->node, field->type, field->isConst, "field");
+    touchField(c, field);
+    field->initState = FieldRecord::Done;
+}
 
-    for (ExprNode* dim : node->dimensions) {
+Type* SemanticAnalyzer::analyzeInitializer(Context& c, VariableNode* v, Type* declared, bool isConst, const char* kind) {
+    for (ExprNode* dim : v->dimensions) {
         requireInteger(c, dim, "array bound");
     }
 
-    if (node->value) {
-        Type* valueType = valueExpr(c, node->value, declared);
+    Type* type = declared;
+    if (v->value) {
+        Type* valueType = valueExpr(c, v->value, declared);
         if (!declared) {
             if (valueType->kind == TypeKind::Null) {
-                typeError(line, "Cannot infer the type of field '%s' from Nothing", field->name.c_str());
+                typeError(v->line, "Cannot infer the type of %s '%s' from Nothing", kind, v->name.c_str());
                 valueType = Types::Error();
             }
-            field->type = valueType;
+            type = valueType;
         } else {
-            checkAssignable(declared, node->value, line, "field initializer");
+            checkAssignable(declared, v->value, v->line, (std::string(kind) + " initializer").c_str());
         }
     }
-    if (!field->type) {
-        field->type = Types::Error();
+    if (!type) {
+        type = Types::Error();
     }
 
-    if (field->isConst) {
-        if (!node->value) {
-            valueError(line, "Constant '%s' requires an initializer", field->name.c_str());
-        } else if (!field->type->isError() && !field->type->isConstType()) {
-            typeError(line, "Constant '%s' must have a primitive or String type", field->name.c_str());
-        } else if (!isConstantExpr(node->value)) {
-            valueError(line, "Initializer of constant '%s' must be a constant expression", field->name.c_str());
+    if (isConst) {
+        if (!v->value) {
+            valueError(v->line, "Constant '%s' requires an initializer", v->name.c_str());
+        } else if (!type->isError() && !type->isConstType()) {
+            typeError(v->line, "Constant '%s' must have a primitive or String type", v->name.c_str());
+        } else if (!isConstantExpr(v->value)) {
+            valueError(v->line, "Initializer of constant '%s' must be a constant expression", v->name.c_str());
         }
     }
-
-    touchField(c, field);
-    field->initializing = false;
-    field->initDone = true;
+    return type;
 }
 
 bool SemanticAnalyzer::isConstantExpr(const ExprNode* e) const {

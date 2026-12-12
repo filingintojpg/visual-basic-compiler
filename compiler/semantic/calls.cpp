@@ -74,14 +74,18 @@ void SemanticAnalyzer::markCall(ExprNode* e, const std::string& name) {
     e->type = ExprType::Call;
 }
 
-Type* SemanticAnalyzer::finishCall(Context& c, ExprNode* e, const std::vector<MethodRecord*>& candidates, std::vector<ExprNode*>& args, const std::string& name, bool viaClass, bool implicitReceiver) {
-    bool failed = false;
+bool SemanticAnalyzer::analyzeArgs(Context& c, std::vector<ExprNode*>& args) {
+    bool ok = true;
     for (ExprNode* a : args) {
         if (valueExpr(c, a)->isError()) {
-            failed = true;
+            ok = false;
         }
     }
-    if (failed) {
+    return ok;
+}
+
+Type* SemanticAnalyzer::finishCall(Context& c, ExprNode* e, const std::vector<MethodRecord*>& candidates, std::vector<ExprNode*>& args, const std::string& name, bool viaClass, bool implicitReceiver) {
+    if (!analyzeArgs(c, args)) {
         return Types::Error();
     }
 
@@ -118,13 +122,7 @@ Type* SemanticAnalyzer::finishCtorCall(Context& c, ExprNode* e, const MemberLook
         return Types::Error();
     }
 
-    bool failed = false;
-    for (ExprNode* a : args) {
-        if (valueExpr(c, a)->isError()) {
-            failed = true;
-        }
-    }
-    if (failed) {
+    if (!analyzeArgs(c, args)) {
         return Types::Error();
     }
 
@@ -154,13 +152,8 @@ Type* SemanticAnalyzer::finishCtorCall(Context& c, ExprNode* e, const MemberLook
 /* Indexing */
 
 Type* SemanticAnalyzer::finishIndex(Context& c, ExprNode* e, Type* calleeType) {
-    bool failed = calleeType->isError();
-    for (ExprNode* a : e->args) {
-        if (valueExpr(c, a)->isError()) {
-            failed = true;
-        }
-    }
-    if (failed) {
+    bool argsOk = analyzeArgs(c, e->args);
+    if (calleeType->isError() || !argsOk) {
         return Types::Error();
     }
 
@@ -286,13 +279,7 @@ Type* SemanticAnalyzer::analyzeNew(Context& c, ExprNode* e) {
         typeError(e->line, "'New' cannot be used with type '%s'", t->name().c_str());
         return Types::Error();
     }
-    bool failed = false;
-    for (ExprNode* a : e->args) {
-        if (valueExpr(c, a)->isError()) {
-            failed = true;
-        }
-    }
-    if (failed) {
+    if (!analyzeArgs(c, e->args)) {
         return Types::Error();
     }
 

@@ -29,20 +29,6 @@ static const char* opName(ExprType t) {
     }
 }
 
-/* Conditions */
-
-void SemanticAnalyzer::requireBoolean(Context& c, ExprNode* e, const char* what) {
-    Type* t = valueExpr(c, e);
-    if (t->isError()) {
-        return;
-    }
-    if (Types::conversionRank(t, Types::Boolean()) == 0) {
-        typeError(e->line, "%s must be Boolean, got '%s'", what, t->name().c_str());
-    } else {
-        coerce(e, Types::Boolean());
-    }
-}
-
 /* Operators */
 
 Type* SemanticAnalyzer::analyzeUnary(Context& c, ExprNode* e) {
@@ -202,7 +188,7 @@ Type* SemanticAnalyzer::analyzeCast(Context& c, ExprNode* e) {
 
 /* If(cond, a, b) and If(a, b) */
 
-Type* SemanticAnalyzer::analyzeIf(Context& c, ExprNode* e, Type* expected) {
+Type* SemanticAnalyzer::analyzeIfExpr(Context& c, ExprNode* e, Type* expected) {
     requireBoolean(c, e->condition, "If condition");
     Type* a = valueExpr(c, e->then_expr, expected);
     Type* b = valueExpr(c, e->else_expr, expected);

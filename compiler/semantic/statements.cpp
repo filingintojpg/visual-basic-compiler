@@ -95,36 +95,7 @@ void SemanticAnalyzer::analyzeVarDecl(Context& c, StmtNode* s) {
     bool isConst = s->var_type == VarKind::Const;
     for (VariableNode* v : s->declarators) {
         Type* declared = v->type ? resolveType(v->type) : nullptr;
-        for (ExprNode* dim : v->dimensions) {
-            requireInteger(c, dim, "array bound");
-        }
-
-        Type* type = declared;
-        if (v->value) {
-            Type* valueType = valueExpr(c, v->value, declared);
-            if (!declared) {
-                if (valueType->kind == TypeKind::Null) {
-                    typeError(v->line, "Cannot infer the type of variable '%s' from Nothing", v->name.c_str());
-                    valueType = Types::Error();
-                }
-                type = valueType;
-            } else {
-                checkAssignable(declared, v->value, v->line, "variable initializer");
-            }
-        }
-        if (!type) {
-            type = Types::Error();
-        }
-
-        if (isConst) {
-            if (!v->value) {
-                valueError(v->line, "Constant '%s' requires an initializer", v->name.c_str());
-            } else if (!type->isError() && !type->isConstType()) {
-                typeError(v->line, "Constant '%s' must have a primitive or String type", v->name.c_str());
-            } else if (!isConstantExpr(v->value)) {
-                valueError(v->line, "Initializer of constant '%s' must be a constant expression", v->name.c_str());
-            }
-        }
+        Type* type = analyzeInitializer(c, v, declared, isConst, "variable");
 
         LocalVarRecord* rec = declareLocal(c, v->name, type, isConst, v->line);
         v->dtype = type;
