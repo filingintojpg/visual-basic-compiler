@@ -1,0 +1,167 @@
+' Вспомогательный класс, ошибок нет
+Class Dog
+    Public Name As String
+End Class
+
+Class Main
+    Shared Sub Main()
+    End Sub
+
+    ' Арифметика: Integer с Integer, смешанные Integer и Single, деление и возведение в степень дают Single
+    ' Ошибок нет
+    Shared Sub Arithmetic(n As Integer, f As Single)
+        Dim a As Integer = n + 1 - 2 * 3
+        Dim b As Single = n * f + 1
+        Dim c As Single = n / 2
+        Dim d As Integer = n \ 2
+        Dim e As Integer = n Mod 3
+        Dim g As Single = f ^ 2
+        Dim h As Integer = -n + (+n)
+        Dim i As Integer = (n + 1) * (n - 1)
+    End Sub
+
+    ' Строки и символы: конкатенация с любыми простыми типами, индексация, члены String, константы vb
+    ' Ошибок нет
+    Shared Sub Strings(s As String, c As Char, n As Integer)
+        Dim a As String = s & "x" & n & c & 1.5 & True
+        Dim b As String = s + "y"
+        Dim ch As Char = s(0)
+        Dim len As Integer = s.Length
+        Dim up As String = s.ToUpper().Trim()
+        Dim part As String = "abc".Substring(1, 2)
+        Dim idx As Integer = s.IndexOf("a")
+        Dim empty As String = String.Empty
+        Dim lit As Char = "x"c
+        Dim codes As String = vbLf & vbTab & vbCrLf & vbNewLine & vbCr
+        Dim num As Integer = Integer.Parse("42")
+        Dim conv As String = n.ToString()
+    End Sub
+
+    ' Сравнения и логические операции
+    ' Ошибок нет
+    Shared Sub Comparisons(n As Integer, f As Single, s As String, c As Char, b As Boolean, d As Dog)
+        Dim r1 As Boolean = (n < f)
+        Dim r2 As Boolean = (s = "a")
+        Dim r3 As Boolean = (c = "a"c)
+        Dim r4 As Boolean = (c = s)
+        Dim r5 As Boolean = (b = True)
+        Dim r6 As Boolean = (s <> Nothing)
+        Dim r7 As Boolean = (d Is Nothing)
+        Dim r8 As Boolean = (d IsNot Nothing)
+        Dim r9 As Boolean = b And r1 Or Not r2
+        Dim r10 As Boolean = b AndAlso r1 OrElse r2
+        Dim r11 As Integer = n And 3 Or 4
+        Dim r12 As Boolean = n >= 1 AndAlso n <= 10
+        Dim r13 As Boolean = (s < "b")
+        Dim r14 As Boolean = (c <= "z"c)
+    End Sub
+
+    ' Неявные приведения между простыми типами
+    ' Ошибок нет
+    Shared Sub ImplicitConversions(n As Integer, f As Single, b As Boolean, c As Char)
+        Dim a As Single = n
+        Dim b1 As Integer = f
+        Dim c1 As String = n
+        Dim d As Integer = "42"
+        Dim e As Boolean = n
+        Dim g As Char = "x"
+        Dim h As String = c
+        Dim i As Boolean = "True"
+        Dim j As Single = "1.5"
+        Dim k As Integer = b
+        Dim m As String = b
+    End Sub
+
+    ' Nothing для типов-значений означает значение по умолчанию
+    ' Ошибок нет
+    Shared Function NothingForValueTypes() As Integer
+        Dim a As Integer = Nothing
+        Dim b As Boolean = Nothing
+        Dim c As Char = Nothing
+        Dim d As Single = Nothing
+        Dim e As String = Nothing
+        Dim f As Dog = Nothing
+        Dim g() As Integer = Nothing
+        Return Nothing
+    End Function
+
+    Shared Function Twice(x As Single) As Single
+        Return x * 2
+    End Function
+
+    ' Приведения в аргументах и в Return
+    ' Ошибок нет
+    Shared Function ReturnsConverted(n As Integer) As Single
+        Dim a As Single = Twice(n)
+        Dim b As Single = Twice(2)
+        Dim c As Single = Twice("1.5")
+        Return n
+    End Function
+
+    ' Явные приведения
+    ' Ошибок нет
+    Shared Sub Casts(s As String, f As Single, d As Dog)
+        Dim a1 As Integer = CInt(f)
+        Dim a2 As Integer = CInt(s)
+        Dim a3 As Boolean = CBool(1)
+        Dim a4 As Char = CChar("x")
+        Dim a5 As String = CStr(f)
+        Dim a6 As Single = CSng(5)
+        Dim a7 As Integer = CType(f, Integer)
+        Dim a8 As Dog = CType(d, Dog)
+    End Sub
+
+    ' Условные выражения If(a, b, c) и If(a, b)
+    ' Ошибок нет
+    Shared Sub Conditional(b As Boolean, n As Integer, f As Single, s As String, d As Dog)
+        Dim a As Single = If(b, n, f)
+        Dim c As String = If(s, "default")
+        Dim e As Dog = If(b, d, Nothing)
+        Dim g As Integer = If(n > 0, n, -n)
+    End Sub
+
+    ' Массивы: размеры, литералы, вывод типа, многомерные массивы, индексация
+    ' Ошибок нет
+    Shared Sub Arrays(n As Integer)
+        Dim a(4) As Integer
+        Dim b() As Integer = {1, 2, 3}
+        Dim c = {1, 2.5}
+        Dim d As Integer(,) = {{1, 2}, {3, 4}}
+        Dim e = New Integer() {1, 2, 3}
+        Dim f = New Integer(2) {1, 2, 3}
+        Dim g(1, 2) As Integer
+        Dim h As Single() = {1, 2, 3}
+        Dim i As String() = {"a", "b"}
+        Dim j = New Integer(1, 1) {{1, 2}, {3, 4}}
+        a(0) = b(1)
+        c(1) = a(0)
+        g(1, 2) = d(0, 1)
+        a(n) += 1
+        Dim total As Integer = a.Length + e(0) + f(1) + j(1, 1)
+    End Sub
+
+    ' New: объект, значение по умолчанию простого типа
+    ' Ошибок нет
+    Shared Sub NewExpressions()
+        Dim a As New Dog()
+        Dim b = New Dog()
+        Dim c As Integer = New Integer()
+        Dim d = New Boolean()
+        Dim e As Dog = New Dog()
+        Dim f As String = New Dog().Name
+    End Sub
+
+    ' Вызовы Console
+    ' Ошибок нет
+    Shared Sub ConsoleCalls(n As Integer, f As Single, s As String, c As Char, b As Boolean)
+        Console.WriteLine()
+        Console.WriteLine(n)
+        Console.WriteLine(f)
+        Console.WriteLine(s)
+        Console.WriteLine(c)
+        Console.WriteLine(b)
+        Console.WriteLine("{0} and {1}", n, s)
+        Console.Write(s & vbLf)
+        Dim line As String = Console.ReadLine()
+    End Sub
+End Class
