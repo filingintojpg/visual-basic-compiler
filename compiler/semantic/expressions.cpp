@@ -363,6 +363,9 @@ Type* SemanticAnalyzer::analyzeInitializer(Context& c, VariableNode* v, Type* de
     for (ExprNode* dim : v->dimensions) {
         requireInteger(c, dim, "array bound");
     }
+    if (!v->dimensions.empty() && v->value) {
+        valueError(v->line, "Array '%s' with explicit bounds cannot have an initializer", v->name.c_str());
+    }
 
     Type* type = declared;
     if (v->value) {

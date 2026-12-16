@@ -260,12 +260,24 @@ Type* SemanticAnalyzer::analyzeNew(Context& c, ExprNode* e) {
             typeError(e->line, "'New' with an initializer must create an array");
             return Types::Error();
         }
-        if (t->rank == 1 && e->args.size() == 1 && e->args[0]->type == ExprType::Int && e->args[0]->intValue + 1 != static_cast<int>(e->elements.size())) {
-            typeError(e->line, "Array initializer has %d element(s), but the bound %d requires %d", static_cast<int>(e->elements.size()), e->args[0]->intValue, e->args[0]->intValue + 1);
-            return Types::Error();
-        }
         if (!checkArrayInitializer(c, e->elements, t, e->line)) {
             return Types::Error();
+        }
+
+        if (!e->elements.empty()) {
+            const std::vector<ExprNode*>* level = &e->elements;
+            for (size_t d = 0; d < e->args.size() && d < static_cast<size_t>(t->rank) && level; ++d) {
+                long long bound = 0;
+                if (evalIntConst(e->args[d], bound) == ConstResult::Value && bound + 1 != static_cast<long long>(level->size())) {
+                    if (t->rank == 1) {
+                        typeError(e->line, "Array initializer has %d element(s), but the bound %lld requires %lld", static_cast<int>(level->size()), bound, bound + 1);
+                    } else {
+                        typeError(e->line, "Array initializer has %d element(s) in dimension %d, but the bound %lld requires %lld", static_cast<int>(level->size()), static_cast<int>(d + 1), bound, bound + 1);
+                    }
+                    return Types::Error();
+                }
+                level = (!level->empty() && (*level)[0]->type == ExprType::Collection) ? &(*level)[0]->elements : nullptr;
+            }
         }
         return t;
     }
