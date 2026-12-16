@@ -122,6 +122,7 @@ Type* SemanticAnalyzer::analyzeExpr(Context& c, ExprNode* e, Type* expected) {
     }
     touchLiteral(c, e);
     e->dtype = t;
+    checkConstantArithmetic(e);
     return t;
 }
 

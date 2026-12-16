@@ -1,3 +1,5 @@
+#include <cmath>
+#include <cstdint>
 #include "compiler/semantic/analyzer.hpp"
 
 static const char* opName(ExprType t) {
@@ -26,6 +28,84 @@ static const char* opName(ExprType t) {
         case ExprType::UnaryPlusOp:  return "+";
         case ExprType::NotOp:        return "Not";
         default:                     return "?";
+    }
+}
+
+ConstResult SemanticAnalyzer::evalIntConst(const ExprNode* e, long long& out) const {
+    if (!e || !e->dtype || e->dtype->kind != TypeKind::Integer) {
+        return ConstResult::NotConstant;
+    }
+
+    auto wrap = [](long long value) { return static_cast<long long>(static_cast<int32_t>(value)); };
+    auto operand = [&](const ExprNode* child, long long& value) {
+        return evalIntConst(child, value) == ConstResult::Value;
+    };
+
+    long long l = 0;
+    long long r = 0;
+    switch (e->type) {
+        case ExprType::Int:
+            out = e->intValue;
+            return ConstResult::Value;
+
+        case ExprType::Convert:
+            if (e->operand && e->operand->type == ExprType::Float) {
+                double rounded = std::nearbyint(static_cast<double>(e->operand->floatValue));
+                if (rounded < -2147483648.0 || rounded > 2147483647.0) {
+                    return ConstResult::NotConstant;
+                }
+                out = static_cast<long long>(rounded);
+                return ConstResult::Value;
+            }
+            if (e->operand && operand(e->operand, l)) {
+                out = l;
+                return ConstResult::Value;
+            }
+            return ConstResult::NotConstant;
+
+        case ExprType::UnaryPlusOp:
+            if (!operand(e->operand, l)) return ConstResult::NotConstant;
+            out = l;
+            return ConstResult::Value;
+
+        case ExprType::UnaryMinusOp:
+            if (!operand(e->operand, l)) return ConstResult::NotConstant;
+            out = wrap(-l);
+            return ConstResult::Value;
+
+        case ExprType::AddOp:
+        case ExprType::SubOp:
+        case ExprType::MulOp:
+        case ExprType::FloorDivOp:
+        case ExprType::ModOp:
+            if (!operand(e->left, l) || !operand(e->right, r)) return ConstResult::NotConstant;
+            switch (e->type) {
+                case ExprType::AddOp: out = wrap(l + r); break;
+                case ExprType::SubOp: out = wrap(l - r); break;
+                case ExprType::MulOp: out = wrap(l * r); break;
+                case ExprType::FloorDivOp:
+                    if (r == 0) return ConstResult::DivisionByZero;
+                    out = wrap(l / r);
+                    break;
+                default:
+                    if (r == 0) return ConstResult::DivisionByZero;
+                    out = wrap(l % r);
+                    break;
+            }
+            return ConstResult::Value;
+
+        default:
+            return ConstResult::NotConstant;
+    }
+}
+
+void SemanticAnalyzer::checkConstantArithmetic(const ExprNode* e) {
+    if (e->type != ExprType::FloorDivOp && e->type != ExprType::ModOp) {
+        return;
+    }
+    long long value = 0;
+    if (evalIntConst(e, value) == ConstResult::DivisionByZero) {
+        valueError(e->line, "Division by zero occurred while evaluating this expression");
     }
 }
 

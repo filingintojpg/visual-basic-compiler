@@ -15,6 +15,8 @@
 #define PRINTF_FORMAT(format_index, args_index)
 #endif
 
+enum class ConstResult { NotConstant, Value, DivisionByZero };
+
 // Several passes:
 //   1. Class records
 //   2. Class members records and searching Main()
@@ -99,6 +101,8 @@ private:
     Type* fieldType(FieldRecord* field, int line);
     void analyzeFieldInit(FieldRecord* field);
     bool isConstantExpr(const ExprNode* e) const;
+    ConstResult evalIntConst(const ExprNode* e, long long& out) const;
+    void checkConstantArithmetic(const ExprNode* e);
 
     /* Calls, indexing, New */
     Type* analyzeCallOrIndex(Context& c, ExprNode* e);
