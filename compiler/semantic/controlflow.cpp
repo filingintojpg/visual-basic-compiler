@@ -48,7 +48,7 @@ void SemanticAnalyzer::analyzeFor(Context& c, StmtNode* s) {
         }
     }
 
-    c.scopes.emplace_back();
+    pushScope(c);
     Type* loopType = Types::Error();
     LocalVarRecord* var = nullptr;
 
@@ -107,7 +107,7 @@ void SemanticAnalyzer::analyzeForEach(Context& c, StmtNode* s) {
         }
     }
 
-    c.scopes.emplace_back();
+    pushScope(c);
     Type* varType = elem;
     if (s->id_type) {
         Type* declared = resolveType(s->id_type);

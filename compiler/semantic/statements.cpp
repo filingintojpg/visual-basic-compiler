@@ -10,6 +10,14 @@ LocalVarRecord* SemanticAnalyzer::declareLocal(Context& c, const std::string& na
         nameError(line, "Variable '%s' is already declared in this method", name.c_str());
         return nullptr;
     }
+    if (!c.scopes.empty()) {
+        for (size_t i = c.scopes.back().firstLocal; i < c.method->locals.size(); ++i) {
+            if (c.method->locals[i]->name == name) {
+                nameError(line, "Variable '%s' conflicts with a variable of the same name declared in a nested block", name.c_str());
+                return nullptr;
+            }
+        }
+    }
     LocalVarRecord* rec = new LocalVarRecord();
     rec->name = name;
     rec->type = type;
@@ -44,9 +52,14 @@ ExprNode* SemanticAnalyzer::cloneExpr(const ExprNode* e) const {
 
 /* Blocks and statements */
 
+void SemanticAnalyzer::pushScope(Context& c) {
+    c.scopes.emplace_back();
+    c.scopes.back().firstLocal = c.method ? c.method->locals.size() : 0;
+}
+
 void SemanticAnalyzer::analyzeBlock(Context& c, Block& block, bool newScope) {
     if (newScope) {
-        c.scopes.emplace_back();
+        pushScope(c);
     }
     for (StmtNode* s : block) {
         analyzeStmt(c, s);

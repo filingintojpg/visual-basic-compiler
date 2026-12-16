@@ -353,7 +353,7 @@ void SemanticAnalyzer::analyzeFieldInit(FieldRecord* field) {
     Context c;
     c.cls = field->owner;
     c.isStatic = field->isStatic;
-    c.scopes.emplace_back();
+    pushScope(c);
 
     field->type = analyzeInitializer(c, field->node, field->type, field->isConst, "field");
     touchField(c, field);

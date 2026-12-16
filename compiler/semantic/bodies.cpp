@@ -37,7 +37,7 @@ void SemanticAnalyzer::analyzeMethod(MethodRecord* method) {
     c.cls = cls;
     c.method = method;
     c.isStatic = method->isStatic;
-    c.scopes.emplace_back();
+    pushScope(c);
 
     if (!method->isStatic) {
         method->localCount = 1;

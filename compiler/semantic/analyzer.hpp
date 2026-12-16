@@ -50,7 +50,8 @@ private:
         ClassRecord* cls = nullptr;
         MethodRecord* method = nullptr;
         bool isStatic = false;
-        std::vector<std::unordered_map<std::string, LocalVarRecord*>> scopes;
+        struct Scope : std::unordered_map<std::string, LocalVarRecord*> { size_t firstLocal = 0; };
+        std::vector<Scope> scopes;
         const StmtNode* firstStmt = nullptr;
         const StmtNode* currentStmt = nullptr;
         size_t returnCount = 0;
@@ -119,6 +120,7 @@ private:
     void analyzeMethod(MethodRecord* method);
     void resolveImplicitBaseCtor(MethodRecord* ctor, int line);
     LocalVarRecord* declareLocal(Context& c, const std::string& name, Type* type, bool isConst, int line);
+    void pushScope(Context& c);
     ExprNode* cloneExpr(const ExprNode* e) const;
     void analyzeBlock(Context& c, Block& block, bool newScope = true);
     void analyzeStmt(Context& c, StmtNode* s);
