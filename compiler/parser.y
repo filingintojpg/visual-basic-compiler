@@ -98,7 +98,7 @@
 %type <exprList>     expr_list expr_list_e
 %type <dataType>     cast_operator
 %type <type>         type simple_type
-%type <arrayRank>    array_rank
+%type <arrayRank>    array_rank array_commas
 
 %precedence NEW
 %left OR OR_ELSE
@@ -288,67 +288,70 @@ var_declaration: var_declarator                        { $$ = list_of($1); }
                | var_declaration ',' ee var_declarator { $$ = list_add($1, $4); }
                ;
 
-var_declarator: ID '=' ee expr                                    { $$ = create_variable($1, nullptr, $4); }
-              | ID AS type                                        { $$ = create_variable($1, $3, nullptr); }
-              | ID AS type '=' ee expr                            { $$ = create_variable($1, $3, $6); }
-              | ID AS NEW simple_type                             { $$ = create_variable_new($1, $4, nullptr); }
-              | ID AS NEW simple_type '(' expr_list_e ')'         { $$ = create_variable_new($1, $4, $6); }
-              | ID '(' expr_list_e ')' AS simple_type             { $$ = create_array_variable($1, $6, $3, nullptr); }
-              | ID '(' expr_list_e ')' AS simple_type '=' ee expr { $$ = create_array_variable($1, $6, $3, $9); }
+var_declarator: ID '=' ee expr                                     { $$ = create_variable($1, nullptr, $4); }
+              | ID AS type                                         { $$ = create_variable($1, $3, nullptr); }
+              | ID AS type '=' ee expr                             { $$ = create_variable($1, $3, $6); }
+              | ID AS NEW simple_type                              { $$ = create_variable_new($1, $4, nullptr); }
+              | ID AS NEW simple_type '(' expr_list_e ')'          { $$ = create_variable_new($1, $4, $6); }
+              | ID '(' expr_list_e ')' AS simple_type              { $$ = create_array_variable($1, $6, $3, nullptr); }
+              | ID '(' expr_list_e ')' AS simple_type '=' ee expr  { $$ = create_array_variable($1, $6, $3, $9); }
+              | ID '(' array_commas ')' AS simple_type             { $$ = create_ranked_array_variable($1, $6, $3, nullptr); }
+              | ID '(' array_commas ')' AS simple_type '=' ee expr { $$ = create_ranked_array_variable($1, $6, $3, $9); }
               ;
 
 /* Expressions */
 
-expr: ID                                                      { $$ = create_id($1); }
-    | INT_LIT                                                 { $$ = create_int($1); }
-    | FLOAT_LIT                                               { $$ = create_float($1); }
-    | STR_LIT                                                 { $$ = create_string($1); }
-    | CHAR_LIT                                                { $$ = create_char($1); }
-    | BOOL_LIT                                                { $$ = create_bool($1); }
-    | NOTHING                                                 { $$ = create_simple_expr(ExprType::Nothing); }
-    | ME                                                      { $$ = create_simple_expr(ExprType::Me); }
-    | MYCLASS                                                 { $$ = create_simple_expr(ExprType::MyClass); }
-    | MYBASE                                                  { $$ = create_simple_expr(ExprType::MyBase); }
-    | INTEGER                                                 { $$ = create_id("integer"); }
-    | BOOLEAN                                                 { $$ = create_id("boolean"); }
-    | CHAR                                                    { $$ = create_id("char"); }
-    | STRING                                                  { $$ = create_id("string"); }
-    | SINGLE                                                  { $$ = create_id("single"); }
-    | expr '+' ee expr                                        { $$ = create_binary($1, $4, ExprType::AddOp); }
-    | expr '-' ee expr                                        { $$ = create_binary($1, $4, ExprType::SubOp); }
-    | expr '*' ee expr                                        { $$ = create_binary($1, $4, ExprType::MulOp); }
-    | expr '/' ee expr                                        { $$ = create_binary($1, $4, ExprType::DivOp); }
-    | expr '\\' ee expr                                       { $$ = create_binary($1, $4, ExprType::FloorDivOp); }
-    | expr '^' ee expr                                        { $$ = create_binary($1, $4, ExprType::ExpOp); }
-    | expr '&' ee expr                                        { $$ = create_binary($1, $4, ExprType::StrConcatOp); }
-    | expr '>' ee expr                                        { $$ = create_binary($1, $4, ExprType::GtOp); }
-    | expr '<' ee expr                                        { $$ = create_binary($1, $4, ExprType::LtOp); }
-    | expr '=' ee expr                                        { $$ = create_binary($1, $4, ExprType::EqOp); }
-    | expr "<>" ee expr                                       { $$ = create_binary($1, $4, ExprType::NeqOp); }
-    | expr "<=" ee expr                                       { $$ = create_binary($1, $4, ExprType::LteOp); }
-    | expr ">=" ee expr                                       { $$ = create_binary($1, $4, ExprType::GteOp); }
-    | expr AND ee expr                                        { $$ = create_binary($1, $4, ExprType::AndOp); }
-    | expr AND_ALSO ee expr                                   { $$ = create_binary($1, $4, ExprType::AndAlsoOp); }
-    | expr OR ee expr                                         { $$ = create_binary($1, $4, ExprType::OrOp); }
-    | expr OR_ELSE ee expr                                    { $$ = create_binary($1, $4, ExprType::OrElseOp); }
-    | expr MOD ee expr                                        { $$ = create_binary($1, $4, ExprType::ModOp); }
-    | expr IS ee expr                                         { $$ = create_binary($1, $4, ExprType::IsOp); }
-    | expr ISNOT ee expr                                      { $$ = create_binary($1, $4, ExprType::IsNotOp); }
-    | NOT expr                                                { $$ = create_unary($2, ExprType::NotOp); }
-    | '+' expr %prec UNPLUS                                   { $$ = create_unary($2, ExprType::UnaryPlusOp); }
-    | '-' expr %prec UNMINUS                                  { $$ = create_unary($2, ExprType::UnaryMinusOp); }
-    | '(' ee expr ee ')'                                      { $$ = $3; $$->parenthesized = true; }
-    | expr '(' expr_list_e ')'                                { $$ = create_call_or_index($1, $3); }
-    | expr '.' ee id_or_kw                                    { $$ = create_member_access($1, $4); }
-    | expr '.' ee id_or_kw '(' expr_list_e ')'                { $$ = create_call_or_index(create_member_access($1, $4), $6); }
-    | cast_operator '(' ee expr ee ')'                        { $$ = create_cast($4, create_type($1)); }
-    | CTYPE '(' ee expr ',' ee type ee ')'                    { $$ = create_cast($4, $7); }
-    | IF '(' ee expr ',' ee expr ',' ee expr ee ')'           { $$ = create_if_expr($4, $7, $10); }
-    | IF '(' ee expr ',' ee expr ee ')'                       { $$ = create_coalesce($4, $7); }
-    | NEW simple_type %prec NEW                               { $$ = create_new($2, nullptr, nullptr); }
-    | NEW simple_type '(' expr_list_e ')'                     { $$ = create_new($2, $4, nullptr); }
-    | NEW simple_type '(' expr_list_e ')' '{' expr_list_e '}' { $$ = create_new($2, $4, $7); }
-    | '{' expr_list_e '}'                                     { $$ = create_collection($2); }
+expr: ID                                                       { $$ = create_id($1); }
+    | INT_LIT                                                  { $$ = create_int($1); }
+    | FLOAT_LIT                                                { $$ = create_float($1); }
+    | STR_LIT                                                  { $$ = create_string($1); }
+    | CHAR_LIT                                                 { $$ = create_char($1); }
+    | BOOL_LIT                                                 { $$ = create_bool($1); }
+    | NOTHING                                                  { $$ = create_simple_expr(ExprType::Nothing); }
+    | ME                                                       { $$ = create_simple_expr(ExprType::Me); }
+    | MYCLASS                                                  { $$ = create_simple_expr(ExprType::MyClass); }
+    | MYBASE                                                   { $$ = create_simple_expr(ExprType::MyBase); }
+    | INTEGER                                                  { $$ = create_id("integer"); }
+    | BOOLEAN                                                  { $$ = create_id("boolean"); }
+    | CHAR                                                     { $$ = create_id("char"); }
+    | STRING                                                   { $$ = create_id("string"); }
+    | SINGLE                                                   { $$ = create_id("single"); }
+    | expr '+' ee expr                                         { $$ = create_binary($1, $4, ExprType::AddOp); }
+    | expr '-' ee expr                                         { $$ = create_binary($1, $4, ExprType::SubOp); }
+    | expr '*' ee expr                                         { $$ = create_binary($1, $4, ExprType::MulOp); }
+    | expr '/' ee expr                                         { $$ = create_binary($1, $4, ExprType::DivOp); }
+    | expr '\\' ee expr                                        { $$ = create_binary($1, $4, ExprType::FloorDivOp); }
+    | expr '^' ee expr                                         { $$ = create_binary($1, $4, ExprType::ExpOp); }
+    | expr '&' ee expr                                         { $$ = create_binary($1, $4, ExprType::StrConcatOp); }
+    | expr '>' ee expr                                         { $$ = create_binary($1, $4, ExprType::GtOp); }
+    | expr '<' ee expr                                         { $$ = create_binary($1, $4, ExprType::LtOp); }
+    | expr '=' ee expr                                         { $$ = create_binary($1, $4, ExprType::EqOp); }
+    | expr "<>" ee expr                                        { $$ = create_binary($1, $4, ExprType::NeqOp); }
+    | expr "<=" ee expr                                        { $$ = create_binary($1, $4, ExprType::LteOp); }
+    | expr ">=" ee expr                                        { $$ = create_binary($1, $4, ExprType::GteOp); }
+    | expr AND ee expr                                         { $$ = create_binary($1, $4, ExprType::AndOp); }
+    | expr AND_ALSO ee expr                                    { $$ = create_binary($1, $4, ExprType::AndAlsoOp); }
+    | expr OR ee expr                                          { $$ = create_binary($1, $4, ExprType::OrOp); }
+    | expr OR_ELSE ee expr                                     { $$ = create_binary($1, $4, ExprType::OrElseOp); }
+    | expr MOD ee expr                                         { $$ = create_binary($1, $4, ExprType::ModOp); }
+    | expr IS ee expr                                          { $$ = create_binary($1, $4, ExprType::IsOp); }
+    | expr ISNOT ee expr                                       { $$ = create_binary($1, $4, ExprType::IsNotOp); }
+    | NOT expr                                                 { $$ = create_unary($2, ExprType::NotOp); }
+    | '+' expr %prec UNPLUS                                    { $$ = create_unary($2, ExprType::UnaryPlusOp); }
+    | '-' expr %prec UNMINUS                                   { $$ = create_unary($2, ExprType::UnaryMinusOp); }
+    | '(' ee expr ee ')'                                       { $$ = $3; $$->parenthesized = true; }
+    | expr '(' expr_list_e ')'                                 { $$ = create_call_or_index($1, $3); }
+    | expr '.' ee id_or_kw                                     { $$ = create_member_access($1, $4); }
+    | expr '.' ee id_or_kw '(' expr_list_e ')'                 { $$ = create_call_or_index(create_member_access($1, $4), $6); }
+    | cast_operator '(' ee expr ee ')'                         { $$ = create_cast($4, create_type($1)); }
+    | CTYPE '(' ee expr ',' ee type ee ')'                     { $$ = create_cast($4, $7); }
+    | IF '(' ee expr ',' ee expr ',' ee expr ee ')'            { $$ = create_if_expr($4, $7, $10); }
+    | IF '(' ee expr ',' ee expr ee ')'                        { $$ = create_coalesce($4, $7); }
+    | NEW simple_type %prec NEW                                { $$ = create_new($2, nullptr, nullptr); }
+    | NEW simple_type '(' expr_list_e ')'                      { $$ = create_new($2, $4, nullptr); }
+    | NEW simple_type '(' expr_list_e ')' '{' expr_list_e '}'  { $$ = create_new($2, $4, $7); }
+    | NEW simple_type '(' array_commas ')' '{' expr_list_e '}' { $$ = create_ranked_new($2, $4, $7); }
+    | '{' expr_list_e '}'                                      { $$ = create_collection($2); }
     ;
 
 expr_list: ee expr               { $$ = list_of($2); }
@@ -383,6 +386,10 @@ simple_type: ID      { $$ = create_user_type($1); }
 array_rank: ee                { $$ = 1; }
           | array_rank ',' ee { $$ = $1 + 1; }
           ;
+
+array_commas: ',' ee              { $$ = 2; }
+            | array_commas ',' ee { $$ = $1 + 1; }
+            ;
 
 /* Keywords */
 

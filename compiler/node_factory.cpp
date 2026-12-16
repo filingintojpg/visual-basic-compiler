@@ -137,6 +137,11 @@ VariableNode* create_array_variable(std::string* name, TypeNode* elementType, st
     return v;
 }
 
+VariableNode* create_ranked_array_variable(std::string* name, TypeNode* elementType, int rank, ExprNode* value) {
+    elementType->arrayRank = rank;
+    return create_variable(name, elementType, value);
+}
+
 VariableNode* create_array_parameter(std::string* name, TypeNode* elementType, int rank) {
     elementType->arrayRank = rank;
     return create_variable(name, elementType, nullptr);
@@ -274,6 +279,12 @@ ExprNode* create_new(TypeNode* type, std::vector<ExprNode*>* args, std::vector<E
         e->elements = take(initializer);
         type->arrayRank = std::max(1, static_cast<int>(e->args.size()));
     }
+    return e;
+}
+
+ExprNode* create_ranked_new(TypeNode* type, int rank, std::vector<ExprNode*>* initializer) {
+    ExprNode* e = create_new(type, nullptr, initializer);
+    type->arrayRank = rank;
     return e;
 }
 

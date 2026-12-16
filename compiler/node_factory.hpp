@@ -44,6 +44,7 @@ MethodNode* create_sub(MemberModifiers mods, std::string* name, std::vector<Vari
 
 VariableNode* create_variable(std::string* name, TypeNode* type, ExprNode* value);
 VariableNode* create_array_variable(std::string* name, TypeNode* elementType, std::vector<ExprNode*>* dimensions, ExprNode* value);
+VariableNode* create_ranked_array_variable(std::string* name, TypeNode* elementType, int rank, ExprNode* value);
 VariableNode* create_array_parameter(std::string* name, TypeNode* elementType, int rank);
 VariableNode* create_variable_new(std::string* name, TypeNode* type, std::vector<ExprNode*>* args);
 VariableNode* create_optional_parameter(std::string* name, TypeNode* type, ExprNode* defaultValue);
@@ -78,6 +79,7 @@ ExprNode* create_if_expr(ExprNode* condition, ExprNode* thenExpr, ExprNode* else
 ExprNode* create_coalesce(ExprNode* left, ExprNode* right);
 
 ExprNode* create_new(TypeNode* type, std::vector<ExprNode*>* args, std::vector<ExprNode*>* initializer);
+ExprNode* create_ranked_new(TypeNode* type, int rank, std::vector<ExprNode*>* initializer);
 ExprNode* create_collection(std::vector<ExprNode*>* elements);
 
 /* Statements */
