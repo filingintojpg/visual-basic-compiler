@@ -100,8 +100,6 @@ void SemanticAnalyzer::analyzeForEach(Context& c, StmtNode* s) {
             elem = Types::Char();
         } else if (!container->isArray()) {
             typeError(s->line, "For Each can be applied only to arrays and strings, got '%s'", container->name().c_str());
-        } else if (container->rank != 1) {
-            typeError(s->line, "For Each is supported only for one-dimensional arrays");
         } else {
             elem = container->elem;
         }
@@ -123,7 +121,7 @@ void SemanticAnalyzer::analyzeForEach(Context& c, StmtNode* s) {
     s->dtype = varType;
     s->localIndex = var ? var->index : -1;
     s->tempIndex = c.method->localCount;
-    c.method->localCount += 2;
+    c.method->localCount += container->isArray() ? 2 * container->rank : 2;
 
     c.loops.push_back(LoopKind::For);
     analyzeBlock(c, s->body);
