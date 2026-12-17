@@ -166,6 +166,7 @@ void SemanticAnalyzer::analyzeReturn(Context& c, StmtNode* s) {
     }
     if (!s->expr) {
         valueError(s->line, "Function '%s' must return a value", m->name.c_str());
+        c.returnCount++;
         return;
     }
     valueExpr(c, s->expr, m->returnType);
