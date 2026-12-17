@@ -15,7 +15,7 @@
 #define PRINTF_FORMAT(format_index, args_index)
 #endif
 
-enum class ConstResult { NotConstant, Value, DivisionByZero };
+enum class ConstResult { NotConstant, Value, DivisionByZero, Overflow };
 
 // Several passes:
 //   1. Class records

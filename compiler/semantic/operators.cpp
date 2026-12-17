@@ -36,7 +36,7 @@ ConstResult SemanticAnalyzer::evalIntConst(const ExprNode* e, long long& out) co
         return ConstResult::NotConstant;
     }
 
-    auto wrap = [](long long value) { return static_cast<long long>(static_cast<int32_t>(value)); };
+    auto fits = [](long long value) { return value >= -2147483648LL && value <= 2147483647LL; };
     auto operand = [&](const ExprNode* child, long long& value) {
         return evalIntConst(child, value) == ConstResult::Value;
     };
@@ -45,14 +45,14 @@ ConstResult SemanticAnalyzer::evalIntConst(const ExprNode* e, long long& out) co
     long long r = 0;
     switch (e->type) {
         case ExprType::Int:
-            out = e->intValue;
+            out = e->wideValue;
             return ConstResult::Value;
 
         case ExprType::Convert:
             if (e->operand && e->operand->type == ExprType::Float) {
                 double rounded = std::nearbyint(static_cast<double>(e->operand->floatValue));
                 if (rounded < -2147483648.0 || rounded > 2147483647.0) {
-                    return ConstResult::NotConstant;
+                    return ConstResult::Overflow;
                 }
                 out = static_cast<long long>(rounded);
                 return ConstResult::Value;
@@ -70,8 +70,8 @@ ConstResult SemanticAnalyzer::evalIntConst(const ExprNode* e, long long& out) co
 
         case ExprType::UnaryMinusOp:
             if (!operand(e->operand, l)) return ConstResult::NotConstant;
-            out = wrap(-l);
-            return ConstResult::Value;
+            out = -l;
+            return fits(out) ? ConstResult::Value : ConstResult::Overflow;
 
         case ExprType::AddOp:
         case ExprType::SubOp:
@@ -80,19 +80,19 @@ ConstResult SemanticAnalyzer::evalIntConst(const ExprNode* e, long long& out) co
         case ExprType::ModOp:
             if (!operand(e->left, l) || !operand(e->right, r)) return ConstResult::NotConstant;
             switch (e->type) {
-                case ExprType::AddOp: out = wrap(l + r); break;
-                case ExprType::SubOp: out = wrap(l - r); break;
-                case ExprType::MulOp: out = wrap(l * r); break;
+                case ExprType::AddOp: out = l + r; break;
+                case ExprType::SubOp: out = l - r; break;
+                case ExprType::MulOp: out = l * r; break;
                 case ExprType::FloorDivOp:
                     if (r == 0) return ConstResult::DivisionByZero;
-                    out = wrap(l / r);
+                    out = l / r;
                     break;
                 default:
                     if (r == 0) return ConstResult::DivisionByZero;
-                    out = wrap(l % r);
+                    out = l % r;
                     break;
             }
-            return ConstResult::Value;
+            return fits(out) ? ConstResult::Value : ConstResult::Overflow;
 
         default:
             return ConstResult::NotConstant;
@@ -100,12 +100,28 @@ ConstResult SemanticAnalyzer::evalIntConst(const ExprNode* e, long long& out) co
 }
 
 void SemanticAnalyzer::checkConstantArithmetic(const ExprNode* e) {
-    if (e->type != ExprType::FloorDivOp && e->type != ExprType::ModOp) {
-        return;
+    switch (e->type) {
+        case ExprType::UnaryMinusOp:
+        case ExprType::AddOp:
+        case ExprType::SubOp:
+        case ExprType::MulOp:
+        case ExprType::FloorDivOp:
+        case ExprType::ModOp:
+        case ExprType::Convert:
+            break;
+        default:
+            return;
     }
     long long value = 0;
-    if (evalIntConst(e, value) == ConstResult::DivisionByZero) {
-        valueError(e->line, "Division by zero occurred while evaluating this expression");
+    switch (evalIntConst(e, value)) {
+        case ConstResult::DivisionByZero:
+            valueError(e->line, "Division by zero occurred while evaluating this expression");
+            break;
+        case ConstResult::Overflow:
+            valueError(e->line, "Constant expression is not representable in type 'Integer'");
+            break;
+        default:
+            break;
     }
 }
 

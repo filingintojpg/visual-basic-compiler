@@ -1,3 +1,5 @@
+#include <climits>
+#include <cmath>
 #include "compiler/semantic/analyzer.hpp"
 
 /* Implicit conversions */
@@ -10,6 +12,7 @@ void SemanticAnalyzer::wrapConvert(ExprNode* e, Type* target) {
     e->line = line;
     e->operand = inner;
     e->dtype = target;
+    checkConstantArithmetic(e);
 }
 
 void SemanticAnalyzer::makeDefaultLiteral(ExprNode* e, Type* type) {
@@ -20,6 +23,7 @@ void SemanticAnalyzer::makeDefaultLiteral(ExprNode* e, Type* type) {
         default:                e->type = ExprType::Char;  break;
     }
     e->intValue = 0;
+    e->wideValue = 0;
     e->floatValue = 0.0f;
     e->charValue = 0;
     e->boolValue = false;
