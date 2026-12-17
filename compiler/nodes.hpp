@@ -96,6 +96,8 @@ struct ExprNode : Node {
     ExprType type;
 
     int intValue = 0;
+    long long wideValue = 0;
+    bool intNegated = false;
     float floatValue = 0.0f;
     char charValue = 0;
     bool boolValue = false;

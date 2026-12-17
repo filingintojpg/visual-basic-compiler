@@ -80,8 +80,22 @@ Type* SemanticAnalyzer::analyzeExpr(Context& c, ExprNode* e, Type* expected) {
 
     Type* t = Types::Error();
     switch (e->type) {
-        case ExprType::Int:     t = Types::Integer(); break;
-        case ExprType::Float:   t = Types::Single();  break;
+        case ExprType::Int:
+            if (e->wideValue > 2147483647LL && !(e->wideValue == 2147483648LL && e->intNegated)) {
+                if (e->wideValue == LLONG_MAX) {
+                    valueError(e->line, "Integer literal is out of range for type 'Integer'");
+                } else {
+                    valueError(e->line, "Integer literal %lld is out of range for type 'Integer'", e->wideValue);
+                }
+            } else {
+                t = Types::Integer();
+            } break;
+        case ExprType::Float:
+            if (std::isinf(e->floatValue)) {
+                valueError(e->line, "Single literal is out of range for type 'Single'");
+            } else {
+                t = Types::Single();
+            } break;
         case ExprType::String:  t = Types::String();  break;
         case ExprType::Char:    t = Types::Char();    break;
         case ExprType::Bool:    t = Types::Boolean(); break;

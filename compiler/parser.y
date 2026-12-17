@@ -22,7 +22,7 @@
 
 %union {
     std::string* id;
-    int          intLiteral;
+    long long    intLiteral;
     float        floatLiteral;
     std::string* stringLiteral;
     char         charLiteral;

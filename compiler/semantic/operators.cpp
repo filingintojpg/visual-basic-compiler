@@ -112,6 +112,9 @@ void SemanticAnalyzer::checkConstantArithmetic(const ExprNode* e) {
 /* Operators */
 
 Type* SemanticAnalyzer::analyzeUnary(Context& c, ExprNode* e) {
+    if (e->type == ExprType::UnaryMinusOp && e->operand && e->operand->type == ExprType::Int) {
+        e->operand->intNegated = true;
+    }
     Type* a = valueExpr(c, e->operand);
     if (a->isError()) {
         return a;

@@ -60,7 +60,7 @@ TypeNode* create_array_type(TypeNode* elementType, int rank);
 ExprNode* create_id(std::string* name);
 ExprNode* create_id(const char* name);
 
-ExprNode* create_int(int value);
+ExprNode* create_int(long long value);
 ExprNode* create_float(float value);
 ExprNode* create_string(std::string* value);
 ExprNode* create_char(char value);

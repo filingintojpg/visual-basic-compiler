@@ -187,9 +187,10 @@ ExprNode* create_id(const char* name) {
     return e;
 }
 
-ExprNode* create_int(int value) {
+ExprNode* create_int(long long value) {
     ExprNode* e = make_expr(ExprType::Int);
-    e->intValue = value;
+    e->intValue = static_cast<int>(value);
+    e->wideValue = value;
     return e;
 }
 

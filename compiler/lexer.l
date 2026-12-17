@@ -22,6 +22,9 @@ ID          ({LETTER}|_[a-zA-Z0-9_])[a-zA-Z0-9_]*
     #include <string>
     #include <vector>
     #include <algorithm>
+    #include <climits>
+    #include <cstdlib>
+    #include <cerrno>
     #include "parser.hpp"
 
     bool DEBUG_LEXER;
@@ -34,7 +37,7 @@ ID          ({LETTER}|_[a-zA-Z0-9_])[a-zA-Z0-9_]*
     std::string toLower(const std::string& str);
     std::string integerDescription(const std::string& lexeme);
     std::string floatDescription(const std::string& lexeme);
-    int toInteger(const std::string& lexeme);
+    long long toInteger(const std::string& lexeme);
     float toFloat(const std::string& lexeme);
     std::string toID(const std::string& lexeme);
 %}
@@ -281,8 +284,9 @@ While              { lexprint(yylineno, "KEYWORD While"); return WHILE; }
 
 {NUMBER}I? {
     std::string lexeme(yytext);
-    lexprint(yylineno, "%s (%d)", integerDescription(lexeme).c_str(), toInteger(lexeme));
-    yylval.intLiteral = toInteger(lexeme);
+    long long value = toInteger(lexeme);
+    lexprint(yylineno, "%s (%lld)", integerDescription(lexeme).c_str(), value);
+    yylval.intLiteral = value;
     return INT_LIT;
 }
 
@@ -292,8 +296,9 @@ While              { lexprint(yylineno, "KEYWORD While"); return WHILE; }
 
 &H\_*{HEX_DIGIT}(\_*{HEX_DIGIT}*)*I? {
     std::string lexeme(yytext);
-    lexprint(yylineno, "%s (%d)", integerDescription(lexeme).c_str(), toInteger(lexeme));
-    yylval.intLiteral = toInteger(lexeme);
+    long long value = toInteger(lexeme);
+    lexprint(yylineno, "%s (%lld)", integerDescription(lexeme).c_str(), value);
+    yylval.intLiteral = value;
     return INT_LIT;
 }
 
@@ -303,8 +308,9 @@ While              { lexprint(yylineno, "KEYWORD While"); return WHILE; }
 
 &O\_*{OCT_DIGIT}(\_*{OCT_DIGIT}*)*I? {
     std::string lexeme(yytext);
-    lexprint(yylineno, "%s (%d)", integerDescription(lexeme).c_str(), toInteger(lexeme));
-    yylval.intLiteral = toInteger(lexeme);
+    long long value = toInteger(lexeme);
+    lexprint(yylineno, "%s (%lld)", integerDescription(lexeme).c_str(), value);
+    yylval.intLiteral = value;
     return INT_LIT;
 }
 
@@ -314,8 +320,9 @@ While              { lexprint(yylineno, "KEYWORD While"); return WHILE; }
 
 &B\_*{BIN_DIGIT}(\_*{BIN_DIGIT}*)*I? {
     std::string lexeme(yytext);
-    lexprint(yylineno, "%s (%d)", integerDescription(lexeme).c_str(), toInteger(lexeme));
-    yylval.intLiteral = toInteger(lexeme);
+    long long value = toInteger(lexeme);
+    lexprint(yylineno, "%s (%lld)", integerDescription(lexeme).c_str(), value);
+    yylval.intLiteral = value;
     return INT_LIT;
 }
 
@@ -444,7 +451,7 @@ std::string floatDescription(const std::string& lexeme) {
 
     /* Converting lexemes to values */
 
-int toInteger(const std::string& lexeme) {
+long long toInteger(const std::string& lexeme) {
     std::string number = lexeme;
     std::string lowerLexeme = toLower(lexeme);
     int base = 10;
@@ -459,7 +466,15 @@ int toInteger(const std::string& lexeme) {
 
     number.erase(std::remove(number.begin(), number.end(), '_'), number.end());
 
-    return std::stoll(number, nullptr, base);
+    errno = 0;
+    unsigned long long value = std::strtoull(number.c_str(), nullptr, base);
+    if (errno == ERANGE || value > static_cast<unsigned long long>(LLONG_MAX)) {
+        return LLONG_MAX;
+    }
+    if (base != 10 && value <= 0xFFFFFFFFULL) {
+        return static_cast<int>(static_cast<unsigned int>(value));
+    }
+    return static_cast<long long>(value);
 }
 
 float toFloat(const std::string& lexeme) {
@@ -472,7 +487,7 @@ float toFloat(const std::string& lexeme) {
 
     number.erase(std::remove(number.begin(), number.end(), '_'), number.end());
 
-    return std::stod(number);
+    return static_cast<float>(std::strtod(number.c_str(), nullptr));
 }
 
 std::string toID(const std::string& lexeme) {
