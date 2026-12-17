@@ -2,13 +2,13 @@
 #include <algorithm>
 #include <utility>
 
-extern int yylineno;
+int ruleLine = 1;
 
 /* Utility functions */
 
 template <class T>
 T* at_line(T* node) {
-    node->line = yylineno;
+    node->line = ruleLine;
     return node;
 }
 

@@ -197,6 +197,7 @@ void SemanticAnalyzer::declareMethod(ClassRecord* cls, MethodNode* node) {
 void SemanticAnalyzer::findEntryPoint() {
     std::vector<MethodRecord*> found;
     bool misdeclared = false;
+    int misdeclaredLine = 0;
 
     for (ClassRecord* cls : classes) {
         auto it = cls->methods.find("main");
@@ -211,12 +212,17 @@ void SemanticAnalyzer::findEntryPoint() {
                 found.push_back(m);
             } else {
                 misdeclared = true;
+                if (!misdeclaredLine && m->node) misdeclaredLine = m->node->line;
             }
         }
     }
 
     if (found.empty()) {
-        nameError(0, misdeclared
+        int line = misdeclaredLine;
+        if (!line) {
+            line = (!classes.empty() && classes.front()->node) ? classes.front()->node->line : 1;
+        }
+        nameError(line, misdeclared
             ? "Entry point is missing: 'Main' must be a Shared Sub with no parameters or one String() parameter"
             : "Entry point is missing: a Shared Sub Main is required");
     } else if (found.size() > 1) {

@@ -27,6 +27,14 @@ ID          ({LETTER}|_[a-zA-Z0-9_])[a-zA-Z0-9_]*
     #include <cerrno>
     #include "parser.hpp"
 
+    #define YY_USER_ACTION                                                      \
+        {                                                                       \
+            int newlines = 0;                                                   \
+            for (int i = 0; i < yyleng; ++i) if (yytext[i] == '\n') ++newlines; \
+            yylloc.first_line = yylloc.last_line = yylineno - newlines;         \
+            yylloc.first_column = yylloc.last_column = 0;                       \
+        }
+
     bool DEBUG_LEXER;
     bool DEBUG_LEXER_BY_LINE;
     bool DEBUG_LEXER_EOL;
