@@ -11,6 +11,7 @@ int SemanticAnalyzer::analyze(ProgramNode* program) {
     for (ClassRecord* cls : classes) declareMembers(cls);
     findEntryPoint();
     for (ClassRecord* cls : classes) analyzeClass(cls);
+    checkConstantCycles();
     for (ClassRecord* cls : classes) {
         if (cls->pool.size() >= 65535) {
             diagnostics.error(ErrorKind::Codegen, cls->node->line, "Too many constants in class '%s'", cls->name.c_str());

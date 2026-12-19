@@ -102,6 +102,7 @@ private:
     Type* fieldType(FieldRecord* field, int line);
     void analyzeFieldInit(FieldRecord* field);
     bool isConstantExpr(const ExprNode* e) const;
+    void checkConstantCycles();
     ConstResult evalIntConst(const ExprNode* e, long long& out) const;
     void checkConstantArithmetic(const ExprNode* e);
 

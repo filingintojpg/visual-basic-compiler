@@ -389,12 +389,8 @@ static void collectConstantRefs(const ExprNode* e, std::vector<FieldRecord*>& ou
     }
 }
 
-// Commit 2: Циклические зависимости констант с объявленным типом (`Const A As Integer = B` и `Const B As Integer = A` проходили без ошибки)
-// Константа не может зависеть от собственного значения: `Const A As Integer = B` и `Const B As Integer = A`.
-// Константы без типа, зависящие друг от друга, уже получают ошибку при выводе типа ("depends on itself"):
-// их тип становится ошибочным, и здесь они пропускаются, чтобы не сообщать об одном цикле дважды.
 void SemanticAnalyzer::checkConstantCycles() {
-    std::map<FieldRecord*, int> state;   // 1 - обрабатывается, 2 - обработана
+    std::map<FieldRecord*, int> state;
     std::vector<FieldRecord*> stack;
 
     std::function<void(FieldRecord*)> visit = [&](FieldRecord* field) {
@@ -409,7 +405,6 @@ void SemanticAnalyzer::checkConstantCycles() {
             if (state[ref] == 0) {
                 visit(ref);
             } else if (state[ref] == 1) {
-                // цикл: от ref до конца стека
                 bool broken = false;
                 for (size_t i = stack.size(); i-- > 0;) {
                     broken = broken || (stack[i]->type && stack[i]->type->isError());
