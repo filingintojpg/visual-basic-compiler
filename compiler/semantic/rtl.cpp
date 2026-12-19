@@ -107,6 +107,7 @@ Rtl::Rtl() {
     addMethod(str, "contains", B, {S}, false);
     addMethod(str, "replace", S, {S, S}, false);
     addMethod(str, "isnullorempty", B, {S}, true);
+    addMethod(str, "<init>", V, {Types::arrayOf(C, 1)}, false)->isConstructor = true;
 
     ClassRecord* integer = makeClass("integer", "vb/rtl/Integer", I);
     addField(integer, "maxvalue", I, true);

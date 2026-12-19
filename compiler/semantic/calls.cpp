@@ -289,7 +289,13 @@ Type* SemanticAnalyzer::analyzeNew(Context& c, ExprNode* e) {
         return t;
     }
 
-    if (t->kind != TypeKind::Class) {
+    ClassRecord* cls = nullptr;
+    if (t->kind == TypeKind::Class) {
+        cls = t->cls;
+    } else if (t->kind == TypeKind::String) {
+        cls = Rtl::instance().find("string");
+    }
+    if (!cls) {
         typeError(e->line, "'New' cannot be used with type '%s'", t->name().c_str());
         return Types::Error();
     }
@@ -297,11 +303,11 @@ Type* SemanticAnalyzer::analyzeNew(Context& c, ExprNode* e) {
         return Types::Error();
     }
 
-    MethodRecord* ctor = pickOverload(t->cls->constructors(), e->args, e->line, "New " + t->cls->name);
+    MethodRecord* ctor = pickOverload(cls->constructors(), e->args, e->line, "New " + cls->name);
     if (!ctor) {
         return Types::Error();
     }
-    checkAccess(c, ctor->access, t->cls, "Constructor", t->cls->name, e->line);
+    checkAccess(c, ctor->access, cls, "Constructor", cls->name, e->line);
     applyArgs(ctor, e->args);
     e->resolved = Resolved::NewObject;
     e->ref = ctor;
