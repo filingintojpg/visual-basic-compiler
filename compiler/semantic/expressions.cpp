@@ -1,5 +1,7 @@
 #include <climits>
 #include <cmath>
+#include <functional>
+#include <map>
 #include "compiler/semantic/analyzer.hpp"
 
 /* Implicit conversions */
@@ -350,6 +352,88 @@ bool SemanticAnalyzer::checkAccess(Context& c, AccessModifier access, ClassRecor
 
 /* Fields */
 
+// Commit 2: Циклические зависимости констант с объявленным типом (`Const A As Integer = B` и `Const B As Integer = A` проходили без ошибки)
+// Константы, на которые ссылается константное выражение (анализ выражения уже выполнен, ссылки разрешены)
+static void collectConstantRefs(const ExprNode* e, std::vector<FieldRecord*>& out) {
+    if (!e) {
+        return;
+    }
+    switch (e->type) {
+        case ExprType::Id:
+        case ExprType::MemberAccess:
+            if (e->resolved == Resolved::StaticField && e->ref) {
+                FieldRecord* field = static_cast<FieldRecord*>(e->ref);
+                if (field->isConst) {
+                    out.push_back(field);
+                }
+            }
+            return;
+        case ExprType::UnaryMinusOp:
+        case ExprType::UnaryPlusOp:
+        case ExprType::NotOp:
+        case ExprType::Cast:
+        case ExprType::Convert:
+            collectConstantRefs(e->operand, out);
+            return;
+        case ExprType::If:
+            collectConstantRefs(e->condition, out);
+            collectConstantRefs(e->then_expr, out);
+            collectConstantRefs(e->else_expr, out);
+            return;
+        default:
+            if (e->type >= ExprType::AddOp && e->type <= ExprType::IsNotOp) {
+                collectConstantRefs(e->left, out);
+                collectConstantRefs(e->right, out);
+            }
+            return;
+    }
+}
+
+// Commit 2: Циклические зависимости констант с объявленным типом (`Const A As Integer = B` и `Const B As Integer = A` проходили без ошибки)
+// Константа не может зависеть от собственного значения: `Const A As Integer = B` и `Const B As Integer = A`.
+// Константы без типа, зависящие друг от друга, уже получают ошибку при выводе типа ("depends on itself"):
+// их тип становится ошибочным, и здесь они пропускаются, чтобы не сообщать об одном цикле дважды.
+void SemanticAnalyzer::checkConstantCycles() {
+    std::map<FieldRecord*, int> state;   // 1 - обрабатывается, 2 - обработана
+    std::vector<FieldRecord*> stack;
+
+    std::function<void(FieldRecord*)> visit = [&](FieldRecord* field) {
+        state[field] = 1;
+        stack.push_back(field);
+
+        std::vector<FieldRecord*> refs;
+        if (field->node) {
+            collectConstantRefs(field->node->value, refs);
+        }
+        for (FieldRecord* ref : refs) {
+            if (state[ref] == 0) {
+                visit(ref);
+            } else if (state[ref] == 1) {
+                // цикл: от ref до конца стека
+                bool broken = false;
+                for (size_t i = stack.size(); i-- > 0;) {
+                    broken = broken || (stack[i]->type && stack[i]->type->isError());
+                    if (stack[i] == ref) break;
+                }
+                if (!broken) {
+                    valueError(ref->line, "Constant '%s' cannot depend on its own value", ref->name.c_str());
+                }
+            }
+        }
+
+        stack.pop_back();
+        state[field] = 2;
+    };
+
+    for (ClassRecord* cls : classes) {
+        for (FieldRecord* field : cls->fieldList) {
+            if (field->isConst && state[field] == 0) {
+                visit(field);
+            }
+        }
+    }
+}
+
 Type* SemanticAnalyzer::fieldType(FieldRecord* field, int line) {
     if (!field->type) {
         if (field->initState == FieldRecord::InProgress) {
@@ -425,6 +509,7 @@ bool SemanticAnalyzer::isConstantExpr(const ExprNode* e) const {
         case ExprType::String:
         case ExprType::Char:
         case ExprType::Bool:
+        case ExprType::Nothing:
             return true;
         case ExprType::Id:
         case ExprType::MemberAccess:
