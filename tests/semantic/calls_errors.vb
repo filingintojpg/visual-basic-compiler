@@ -159,7 +159,7 @@ Class Main
     ' Ошибка в аргументе конструктора String не порождает лишних сообщений
     ' Ошибка: Name 'missing' is not declared
     Shared Sub NewStringArgumentError()
-        Dim a = New String(missing, 3)
+        Dim a = New String(missing)
     End Sub
 
     ' Индексация массива: неверное число индексов и индекс не Integer
