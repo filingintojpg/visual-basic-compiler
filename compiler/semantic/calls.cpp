@@ -141,6 +141,8 @@ Type* SemanticAnalyzer::finishCtorCall(Context& c, ExprNode* e, const MemberLook
         c.method->baseCtor = ctor;
     } else {
         c.method->callsOwnCtor = true;
+        c.method->ownCtor = ctor;
+        c.method->ownCtorLine = e->line;
     }
     e->resolved = Resolved::CtorCall;
     e->ref = ctor;

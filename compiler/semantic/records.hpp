@@ -49,9 +49,11 @@ struct MethodRecord : Record {
     bool isSynthetic = false; // default constructor created by compiler for classes without explicit constructors
     MethodNode* node = nullptr;
 
-    // for constructors: which base constructor is called
+    // for constructors: which base constructor is called and which is called by Me.New
     MethodRecord* baseCtor = nullptr;
     bool callsOwnCtor = false;
+    MethodRecord* ownCtor = nullptr;
+    int ownCtorLine = 0;
 
     int localCount = 0;
     std::vector<LocalVarRecord*> locals;

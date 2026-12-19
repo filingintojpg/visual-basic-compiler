@@ -1,5 +1,6 @@
 #include "compiler/semantic/analyzer.hpp"
 #include <cstdio>
+#include <map>
 #include <set>
 
 bool DEBUG_SEMANTIC_AST;
@@ -12,12 +13,34 @@ int SemanticAnalyzer::analyze(ProgramNode* program) {
     findEntryPoint();
     for (ClassRecord* cls : classes) analyzeClass(cls);
     checkConstantCycles();
+    checkConstructorCycles();
     for (ClassRecord* cls : classes) {
         if (cls->pool.size() >= 65535) {
             diagnostics.error(ErrorKind::Codegen, cls->node->line, "Too many constants in class '%s'", cls->name.c_str());
         }
     }
     return diagnostics.count();
+}
+
+void SemanticAnalyzer::checkConstructorCycles() {
+    for (ClassRecord* cls : classes) {
+        std::map<MethodRecord*, int> state;
+        for (MethodRecord* start : cls->constructors()) {
+            std::vector<MethodRecord*> path;
+            MethodRecord* cur = start;
+            while (cur && state[cur] == 0) {
+                state[cur] = 1;
+                path.push_back(cur);
+                cur = cur->ownCtor;
+            }
+            if (cur && state[cur] == 1) {
+                flowError(cur->ownCtorLine, "Constructors of class '%s' call each other in a cycle through Me.New", cls->name.c_str());
+            }
+            for (MethodRecord* method : path) {
+                state[method] = 2;
+            }
+        }
+    }
 }
 
 /* Pass 1: classes records */
