@@ -136,12 +136,30 @@ Class Main
         Dim t = New TwoConstructors(1.5)
     End Sub
 
-    ' New для простых типов с аргументами и для String
+    ' New для простого типа с аргументом: у Integer нет конструкторов с параметрами (массив - это New Integer(5) {})
     ' Ошибка: 'New' cannot be used with type 'Integer'
-    ' Ошибка: 'New' cannot be used with type 'String'
     Shared Sub NewOfPrimitives()
         Dim a = New Integer(5)
-        Dim b = New String()
+    End Sub
+
+    ' Конструкторы String: подходят только (Char, Integer) и (Char()), остальные наборы аргументов не принимаются
+    ' Ошибка: No overload of 'New string' accepts the arguments ()
+    ' Ошибка: No overload of 'New string' accepts the arguments (dog)
+    ' Ошибка: No overload of 'New string' accepts the arguments (Char)
+    ' Ошибка: No overload of 'New string' accepts the arguments (Char, Integer, Integer)
+    ' Ошибка: No overload of 'New string' accepts the arguments (Integer, Integer)
+    Shared Sub NewStringErrors()
+        Dim a = New String()
+        Dim b = New String(New Dog())
+        Dim c = New String("a"c)
+        Dim d = New String("a"c, 1, 2)
+        Dim e = New String(65, 3)
+    End Sub
+
+    ' Ошибка в аргументе конструктора String не порождает лишних сообщений
+    ' Ошибка: Name 'missing' is not declared
+    Shared Sub NewStringArgumentError()
+        Dim a = New String(missing, 3)
     End Sub
 
     ' Индексация массива: неверное число индексов и индекс не Integer
