@@ -108,6 +108,12 @@ Class Main
         Dim r4 = CType(d, Cat)
     End Sub
 
+    ' CType между массивами с несовместимыми элементами
+    ' Ошибка: Cannot convert 'Integer()' to 'String()'
+    Shared Sub ArrayCastError(ints As Integer())
+        Dim r = CType(ints, String())
+    End Sub
+
     ' Условное выражение If(a, b, c)
     ' Ошибка: If: operands of types 'Integer' and 'String' have no common type
     ' Ошибка: If condition must be Boolean, got 'dog'
@@ -130,5 +136,27 @@ Class Main
     Shared Sub NotValues()
         Dim r1 = 1 + Nop()
         Dim r2 = Dog + 1
+    End Sub
+
+    ' Ошибка в операнде не порождает лишних сообщений: по одной ошибке на необъявленное имя
+    ' Ошибка: Name 'a1' is not declared
+    ' Ошибка: Name 'a2' is not declared
+    ' Ошибка: Name 'a3' is not declared
+    ' Ошибка: Name 'a4' is not declared
+    ' Ошибка: Name 'a5' is not declared
+    ' Ошибка: Name 'a6' is not declared
+    ' Ошибка: Name 'a7' is not declared
+    ' Ошибка: Name 'a8' is not declared
+    ' Ошибка: Name 'a9' is not declared
+    Shared Sub ErrorsInOperands(s As String)
+        Dim r1 = If(True, a1, 1)
+        Dim r2 = If(s, a2)
+        Dim r3 = If(a3, 1, 2)
+        Dim r4 = -a4
+        Dim r5 = Not a5
+        Dim r6 = CInt(a6)
+        Dim r7 = a7 + 1
+        Dim r8 = 1 + a8
+        Dim r9 = CType(a9, Dog)
     End Sub
 End Class

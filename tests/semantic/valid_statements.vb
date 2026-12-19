@@ -209,4 +209,128 @@ Class Main
         For i = 1 To 2
         Next
     End Sub
+
+    ' Одинаковые имена в соседних блоках, ветках Select Case и вложенных блоках разных ветвей
+    ' Ошибок нет
+    Shared Sub SiblingScopes(n As Integer)
+        If n > 0 Then
+            Dim a As Integer = 1
+        End If
+        While n > 5
+            Dim a As Integer = 2
+            If n > 6 Then
+                Dim b As Integer = 3
+            End If
+            If n > 7 Then
+                Dim b As Integer = 4
+            End If
+        End While
+        Select Case n
+            Case 1
+                Dim a As Integer = 3
+            Case 2
+                Dim a As Integer = 4
+            Case Else
+                Dim a As Integer = 5
+        End Select
+        Select Case n
+            Case 1
+                Dim a As Integer = 6
+        End Select
+        Do
+            Dim a As Integer = 7
+            Exit Do
+        Loop
+        Dim c As Integer = 5
+    End Sub
+
+    ' Локальная переменная и параметр с именами классов и методов
+    ' Ошибок нет
+    Shared Sub NamesOfClassesAndMethods(Counter As Integer)
+        Dim Early As Integer = Counter
+        Dim Main2 As Integer = Early
+    End Sub
+
+    ' Exit и Continue внутри Select Case, вложенного в цикл
+    ' Ошибок нет
+    Shared Sub JumpsInsideSelect(n As Integer)
+        For i = 1 To n
+            Select Case i
+                Case 1
+                    Continue For
+                Case 2
+                    Exit Select
+                Case 3
+                    Exit For
+            End Select
+        Next
+        While True
+            Select Case n
+                Case 1
+                    Exit While
+                Case 2
+                    Continue While
+            End Select
+        End While
+        Do
+            Select Case n
+                Case 1
+                    Exit Do
+            End Select
+        Loop
+    End Sub
+
+    ' Вложенные циклы разных видов с Exit внутреннего цикла
+    ' Ошибок нет
+    Shared Sub NestedLoops(n As Integer)
+        For i = 1 To n
+            For j = 1 To n
+                If j = i Then
+                    Exit For
+                End If
+            Next
+            Dim k As Integer = 0
+            While k < n
+                k += 1
+                Do While k < 3
+                    k += 1
+                    Exit Do
+                Loop
+                If k > 5 Then
+                    Exit While
+                End If
+            End While
+        Next
+    End Sub
+
+    ' For Each по многомерному массиву
+    ' Ошибок нет
+    Shared Sub ForEachMatrix(m As Integer(,))
+        Dim total As Integer = 0
+        For Each v In m
+            total += v
+        Next
+        For Each w As Single In m
+        Next
+    End Sub
+
+    ' Циклы For и Select Case со смешанными числовыми типами: Integer и Single в границах, шаге и значениях Case
+    ' Ошибок нет
+    Shared Sub MixedNumericTypes(n As Integer, f As Single)
+        For i As Integer = 1 To 10.5
+        Next
+        For x As Single = 1 To n Step 0.5
+        Next
+        For y = n To f
+        Next
+        Select Case n
+            Case 1.5
+            Case 1 To 2.5
+            Case Is > f
+        End Select
+        Select Case f
+            Case 1 To n
+            Case n
+        End Select
+    End Sub
 End Class

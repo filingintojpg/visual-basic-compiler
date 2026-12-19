@@ -22,6 +22,10 @@ Class Locked
     End Sub
 End Class
 
+Class Counter
+    Public Total As Integer
+End Class
+
 Class TwoConstructors
     Public Sub New(n As Integer)
     End Sub
@@ -163,6 +167,52 @@ Class Main
         Dim x = n(1)
         Dim y = a.Length(0)
     End Sub
+
+    ' Вызов необъявленного имени как метода
+    ' Ошибка: Name 'missing' is not declared
+    Shared Sub UndeclaredCall()
+        Dim r = Missing(1)
+    End Sub
+
+    ' Ошибка в аргументе индекса и в аргументе конструктора не порождает лишних сообщений
+    ' Ошибка: Name 'missing' is not declared
+    ' Ошибка: Name 'ghost' is not declared
+    Shared Sub ErrorsInArguments(a() As Integer)
+        Dim x = a(missing)
+        Dim d = New Dog(ghost)
+    End Sub
+
+    ' Индексация поля, которое не является массивом
+    ' Ошибка: Expression of type 'Integer' is not an array, a string or a method and cannot be indexed or called
+    Shared Sub IndexNonArrayField(c As Counter)
+        Dim x = c.Total(1)
+    End Sub
+
+    ' Обращение к члену результата процедуры
+    ' Ошибка: Cannot access member 'x' of an expression of type 'Void'
+    Shared Sub MemberOfVoid()
+        Dim x = Nop().X
+    End Sub
+
+    ' Неверные аргументы и неверное использование членов встроенных классов
+    ' Ошибка: No overload of 'substring' accepts the arguments (dog)
+    ' Ошибка: No overload of 'parse' accepts the arguments (Integer, Integer)
+    ' Ошибка: No overload of 'readline' accepts the arguments (Integer)
+    ' Ошибка: Method 'toupper' is not Shared; an object reference is required
+    ' Ошибка: No overload of 'tostring' accepts the arguments (Integer)
+    ' Ошибка: No overload of 'isdigit' accepts the arguments (dog)
+    ' Ошибка: Expression of type 'Integer' is not an array, a string or a method and cannot be indexed or called
+    ' Ошибка: Expression of type 'Integer' is not an array, a string or a method and cannot be indexed or called
+    Shared Sub BuiltinMemberErrors(s As String, n As Integer)
+        Dim a = s.Substring(New Dog())
+        Dim b = Integer.Parse(1, 2)
+        Dim c = Console.ReadLine(1)
+        Dim d = String.ToUpper()
+        Dim e = n.ToString(1)
+        Dim f = Char.IsDigit(New Dog())
+        Dim g = Integer.MaxValue(1)
+        Dim h = s.Length(2)
+    End Sub
 End Class
 
 ' Me.New вне конструктора
@@ -190,6 +240,63 @@ End Class
 Class MeNewItself
     Public Sub New(n As Integer)
         Me.New(n)
+    End Sub
+End Class
+
+' Два конструктора вызывают друг друга через Me.New: ошибка один раз, в строке вызова у конструктора, на котором цикл замкнулся
+' Ошибка: Constructors of class 'mutualctors' call each other in a cycle through Me.New
+Class MutualCtors
+    Public Sub New()
+        Me.New(1)
+    End Sub
+
+    Public Sub New(n As Integer)
+        Me.New()
+    End Sub
+End Class
+
+' Цикл из четырёх конструкторов и ветка, которая ведёт в цикл, но сама в нём не участвует
+' Ошибка: Constructors of class 'longctorcycle' call each other in a cycle through Me.New
+Class LongCtorCycle
+    Public Sub New()
+        Me.New(1)
+    End Sub
+
+    Public Sub New(n As Integer)
+        Me.New("a")
+    End Sub
+
+    Public Sub New(s As String)
+        Me.New(2.5F)
+    End Sub
+
+    Public Sub New(f As Single)
+        Me.New()
+    End Sub
+
+    Public Sub New(a As Integer, b As Integer)
+        Me.New(1)
+    End Sub
+End Class
+
+' Два независимых цикла в одном классе: по ошибке на каждый
+' Ошибка: Constructors of class 'twocycles' call each other in a cycle through Me.New
+' Ошибка: Constructors of class 'twocycles' call each other in a cycle through Me.New
+Class TwoCycles
+    Public Sub New()
+        Me.New(1)
+    End Sub
+
+    Public Sub New(n As Integer)
+        Me.New()
+    End Sub
+
+    Public Sub New(s As String)
+        Me.New(2.5F)
+    End Sub
+
+    Public Sub New(f As Single)
+        Me.New("a")
     End Sub
 End Class
 
@@ -239,4 +346,36 @@ End Class
 ' Ошибка: Constructor of the base class 'privatebase' is Private and not accessible
 Class ImplicitPrivateChild
     Inherits PrivateBase
+End Class
+
+' Ошибка в аргументе вызова Me.New не порождает лишних сообщений
+' Ошибка: Name 'missing' is not declared
+Class CtorArgumentError
+    Public Sub New()
+        Me.New(missing)
+    End Sub
+
+    Public Sub New(n As Integer)
+    End Sub
+End Class
+
+' Конструктор предка не принимает такие аргументы
+' Ошибка: No overload of 'needsargument.New' accepts the arguments (Integer, Integer)
+Class WrongBaseArguments
+    Inherits NeedsArgument
+
+    Public Sub New()
+        MyBase.New(1, 2)
+    End Sub
+End Class
+
+' Me.New подбирает перегрузку: аргумент не подходит ни к одному конструктору
+' Ошибка: No overload of 'wrongownarguments.New' accepts the arguments (dog)
+Class WrongOwnArguments
+    Public Sub New()
+        Me.New(New Dog())
+    End Sub
+
+    Public Sub New(n As Integer)
+    End Sub
 End Class

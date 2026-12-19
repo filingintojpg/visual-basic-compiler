@@ -22,9 +22,8 @@ Class Main
         Return 1
     End Sub
 
-    ' Return без значения в функции: к ошибке добавляется отсутствие настоящего Return
+    ' Return без значения в функции: сообщается одна ошибка, пустой Return считается возвратом
     ' Ошибка: Function 'emptyreturn' must return a value
-    ' Ошибка: Function 'emptyreturn' must return a value of type 'Integer'
     Shared Function EmptyReturn() As Integer
         Return
     End Function
@@ -34,13 +33,15 @@ Class Main
     Shared Sub OptionalNotConstant(Optional p As Integer = Limit)
     End Sub
 
-    ' Значение по умолчанию Optional-параметра использует поле экземпляра: сообщение только о нём
+    ' Значение по умолчанию Optional-параметра использует поле экземпляра: дополнительно значение не является константой
     ' Ошибка: Cannot refer to instance field 'instance' from a Shared context
+    ' Ошибка: Default value of parameter 'p' must be a constant expression
     Shared Sub OptionalInstanceField(Optional p As Integer = Instance)
     End Sub
 
-    ' Значение по умолчанию Optional-параметра использует необъявленное имя: сообщение только о нём
+    ' Значение по умолчанию Optional-параметра использует необъявленное имя: дополнительно значение не является константой
     ' Ошибка: Name 'missing' is not declared
+    ' Ошибка: Default value of parameter 'p' must be a constant expression
     Shared Sub OptionalUndeclared(Optional p As Integer = missing)
     End Sub
 End Class

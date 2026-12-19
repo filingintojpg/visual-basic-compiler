@@ -1,5 +1,9 @@
 ' Вспомогательные классы, ошибок нет
+Class Animal
+End Class
+
 Class Dog
+    Inherits Animal
 End Class
 
 Class Cat
@@ -84,5 +88,38 @@ Class Main
     End Sub
 
     Shared Sub Nothing2()
+    End Sub
+
+    ' Объект нельзя привести к строке и к Boolean
+    ' Ошибка: Cannot implicitly convert 'dog' to 'String' in variable initializer
+    ' Ошибка: Cannot implicitly convert 'dog' to 'Boolean' in variable initializer
+    Shared Sub ObjectToPrimitive(d As Dog)
+        Dim s As String = d
+        Dim b As Boolean = d
+    End Sub
+
+    ' Массив нельзя привести к простому типу и к строке
+    ' Ошибка: Cannot implicitly convert 'Integer()' to 'Integer' in variable initializer
+    ' Ошибка: Cannot implicitly convert 'Integer()' to 'String' in variable initializer
+    Shared Sub ArrayToPrimitive(a() As Integer)
+        Dim n As Integer = a
+        Dim s As String = a
+    End Sub
+
+    ' Присваивание неподходящего типа элементу массива и полю
+    ' Ошибка: Cannot implicitly convert 'dog' to 'Integer' in assignment
+    ' Ошибка: Cannot implicitly convert 'dog' to 'Integer' in assignment
+    Shared Sub AssignToElementAndField(a() As Integer, d As Dog)
+        a(0) = d
+        Total = d
+    End Sub
+
+    Shared Total As Integer
+
+    ' Составное присваивание с неподходящим типом
+    ' Ошибка: Operator '+' is not defined for types 'Integer' and 'dog'
+    Shared Sub CompoundAssignmentType(d As Dog)
+        Dim n As Integer = 0
+        n += d
     End Sub
 End Class

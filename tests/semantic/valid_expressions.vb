@@ -1,5 +1,10 @@
-' Вспомогательный класс, ошибок нет
+' Вспомогательные классы, ошибок нет
+Class Animal
+End Class
+
 Class Dog
+    Inherits Animal
+
     Public Name As String
 End Class
 
@@ -163,5 +168,36 @@ Class Main
         Console.WriteLine("{0} and {1}", n, s)
         Console.Write(s & vbLf)
         Dim line As String = Console.ReadLine()
+    End Sub
+
+    ' Is и IsNot: предок и наследник, массивы, Nothing с любой стороны
+    ' Ошибок нет
+    Shared Sub IdentityComparisons(a As Animal, d As Dog, x() As Integer, y() As Integer, s As String)
+        Dim r1 As Boolean = a Is d
+        Dim r2 As Boolean = d IsNot a
+        Dim r3 As Boolean = x Is y
+        Dim r4 As Boolean = x IsNot Nothing
+        Dim r5 As Boolean = Nothing Is Nothing
+        Dim r6 As Boolean = Nothing Is s
+    End Sub
+
+    ' Явные приведения массивов: массив предков в массив наследников и обратно
+    ' Ошибок нет
+    Shared Sub ArrayCasts(animals As Animal(), dogs As Dog())
+        Dim a As Dog() = CType(animals, Dog())
+        Dim b As Animal() = CType(dogs, Animal())
+    End Sub
+
+    ' Арифметика, конкатенация и сравнения со смешанными типами операндов
+    ' Ошибок нет
+    Shared Sub MixedOperands(n As Integer, f As Single, c As Char, s As String, b As Boolean)
+        Dim a1 As Single = n + f
+        Dim a2 As Single = f - n
+        Dim a3 As Single = n * f / 2
+        Dim a4 As Single = f Mod 2
+        Dim a5 As Integer = c & 1
+        Dim a6 As String = c & s & b
+        Dim a7 As Boolean = (c < s) And (s > c)
+        Dim a8 As Boolean = (n = f) Or (f <> n)
     End Sub
 End Class

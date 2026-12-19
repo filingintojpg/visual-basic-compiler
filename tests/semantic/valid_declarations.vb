@@ -123,3 +123,110 @@ Class Main
         Console.WriteLine(args.Length)
     End Sub
 End Class
+
+' Константы и поля, объявленные ниже тех, что их используют, но без цикла
+Class ForwardConstants
+    Public Const A = B + 1
+    Public Const B = C + 1
+    Public Const C = 1
+    Public Shared X = Y
+    Public Shared Y = 5
+End Class
+
+' Вызов Me.New и MyBase.New без скобок
+Class BaseForParentheses
+End Class
+
+Class WithoutParentheses
+    Inherits BaseForParentheses
+
+    Public Sub New()
+        Me.New(1)
+    End Sub
+
+    Public Sub New(n As Integer)
+        MyBase.New
+    End Sub
+
+    Public Sub New(s As String)
+        Me.New
+    End Sub
+End Class
+
+' Конструктор, первая команда которого не вызов другого конструктора
+Class StartsWithCall
+    Public Sub New()
+        Me.Init()
+        Console.WriteLine("created")
+    End Sub
+
+    Public Sub Init()
+    End Sub
+End Class
+
+' Перегрузки, различающиеся Optional-параметром, и метод наследника с другим типом результата
+Class Overloads
+    Public Sub F()
+    End Sub
+
+    Public Sub F(Optional a As Integer = 1)
+    End Sub
+
+    Public Function G() As Integer
+        Return 1
+    End Function
+End Class
+
+Class OverloadsChild
+    Inherits Overloads
+
+    Public Function G() As Boolean
+        Return True
+    End Function
+End Class
+
+' Shared-конструктор с модификатором доступа и константа класса
+Class Holder2
+    Private Shared Sub New()
+    End Sub
+
+    Public Const Limit = 3
+End Class
+
+' Nothing как значение Optional-параметра (ссылочного типа, String и Integer) и как значение константы String
+Class NothingDefaults
+    Public Const Empty As String = Nothing
+    Public Const Text As String = Empty
+
+    Public Sub F(Optional d As NothingDefaults = Nothing, Optional s As String = Nothing, Optional n As Integer = Nothing)
+    End Sub
+
+    Public Sub G()
+        F()
+        F(New NothingDefaults())
+        F(Nothing, "text")
+        F(Nothing, Nothing, 5)
+    End Sub
+End Class
+
+' Цепочка конструкторов через Me.New без цикла и константы, ссылающиеся друг на друга без цикла
+Class ChainedConstructors
+    Public Const A As Integer = B + C
+    Public Const B As Integer = C * 2
+    Public Const C As Integer = 1
+
+    Public Sub New()
+        Me.New(1)
+    End Sub
+
+    Public Sub New(n As Integer)
+        Me.New("a")
+    End Sub
+
+    Public Sub New(s As String)
+    End Sub
+
+    Public Sub New(a As Integer, b As Integer)
+        Me.New(a)
+    End Sub
+End Class

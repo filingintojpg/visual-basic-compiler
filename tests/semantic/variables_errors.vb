@@ -33,6 +33,59 @@ Class Main
         Dim p As Integer = 2
     End Sub
 
+    ' Имя объявлено во вложенном блоке, а затем во внешнем: областью видимости переменной является весь блок
+    ' Ошибка: Variable 'y' conflicts with a variable of the same name declared in a nested block
+    Shared Sub DeclaredInNestedThenOuter()
+        If True Then
+            Dim y As Integer = 1
+        End If
+        Dim y As Integer = 2
+    End Sub
+
+    ' То же для переменной цикла For и For Each
+    ' Ошибка: Variable 'i' conflicts with a variable of the same name declared in a nested block
+    ' Ошибка: Variable 'v' conflicts with a variable of the same name declared in a nested block
+    Shared Sub LoopVariableThenOuter(a() As Integer)
+        For i As Integer = 1 To 2
+        Next
+        Dim i As Integer = 5
+        For Each v As Integer In a
+        Next
+        Dim v As Integer = 5
+    End Sub
+
+    ' Вложенный блок не обязан быть прямым потомком: имя объявлено через два уровня
+    ' Ошибка: Variable 'z' conflicts with a variable of the same name declared in a nested block
+    Shared Sub TwoLevelsDeep()
+        If True Then
+            While True
+                Dim z As Integer = 1
+            End While
+        End If
+        Dim z As Integer = 2
+    End Sub
+
+    ' То же для блока Select Case и Case
+    ' Ошибка: Variable 'r' conflicts with a variable of the same name declared in a nested block
+    Shared Sub SelectBlockThenOuter(n As Integer)
+        Select Case n
+            Case 1
+                Dim r As Integer = 1
+        End Select
+        Dim r As Integer = 2
+    End Sub
+
+    ' Блок объявляет имя в самом блоке после того, как оно было объявлено глубже
+    ' Ошибка: Variable 'q' conflicts with a variable of the same name declared in a nested block
+    Shared Sub InnerBlockThenOwn()
+        If True Then
+            If True Then
+                Dim q As Integer = 1
+            End If
+            Dim q As Integer = 2
+        End If
+    End Sub
+
     ' Переменная из блока не видна после его завершения
     ' Ошибка: Name 'inner' is not declared
     Shared Sub OutOfScope()
@@ -67,8 +120,9 @@ Class Main
         Const k As Integer = a
     End Sub
 
-    ' Ошибка в значении константы не порождает сообщения о константном выражении
+    ' Значение константы использует необъявленное имя: дополнительно значение не является константным выражением
     ' Ошибка: Name 'missing' is not declared
+    ' Ошибка: Initializer of constant 'k' must be a constant expression
     Shared Sub ConstFromUndeclared()
         Const k As Integer = missing
     End Sub

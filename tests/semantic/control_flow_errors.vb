@@ -89,13 +89,34 @@ Class Main
         j = 5
     End Sub
 
-    ' For Each: перебирать можно только массив или строку, массив только с одним измерением
+    ' For Each: перебирать можно только массив или строку
     ' Ошибка: For Each can be applied only to arrays and strings, got 'Integer'
-    ' Ошибка: For Each is supported only for one-dimensional arrays
-    Shared Sub ForEachContainer(n As Integer, m As Integer(,))
+    ' Ошибка: For Each can be applied only to arrays and strings, got 'dog'
+    Shared Sub ForEachContainer(n As Integer, d As Dog)
         For Each x In n
         Next
-        For Each y In m
+        For Each y In d
+        Next
+    End Sub
+
+    ' Ошибка в выражении For Each не порождает лишних сообщений
+    ' Ошибка: Name 'missing' is not declared
+    Shared Sub ForEachContainerError()
+        For Each x In missing
+        Next
+    End Sub
+
+    ' Тип элемента многомерного массива не приводится к типу переменной For Each
+    ' Ошибка: Cannot convert the element type 'Integer' to the type 'dog' of the loop variable
+    Shared Sub ForEachMatrixVariableType(m As Integer(,))
+        For Each d As Dog In m
+        Next
+    End Sub
+
+    ' Ошибка в границе цикла For не порождает лишних сообщений
+    ' Ошибка: Name 'missing' is not declared
+    Shared Sub ForBoundError()
+        For i As Integer = 1 To missing
         Next
     End Sub
 
@@ -114,23 +135,64 @@ Class Main
         End Select
     End Sub
 
-    ' Значения Case не сравниваются с выбираемым значением
-    ' Ошибка: Case value of type 'dog' is not comparable with 'Integer'
+    ' Значение Case не сравнивается с выбираемым значением (ошибки Case сообщаются со строкой Select,
+    ' поэтому каждый Select с ошибкой вынесен в отдельную процедуру)
     ' Ошибка: Case value of type 'dog' is not comparable with 'Integer'
     Shared Sub CaseValueType(n As Integer, d As Dog)
         Select Case n
             Case d
+        End Select
+    End Sub
+
+    ' То же для границы диапазона
+    ' Ошибка: Case value of type 'dog' is not comparable with 'Integer'
+    Shared Sub CaseRangeType(n As Integer, d As Dog)
+        Select Case n
             Case 1 To d
         End Select
     End Sub
 
-    ' У Boolean нет порядка: диапазон и сравнение с Is
+    ' То же для сравнения с Is
+    ' Ошибка: Case value of type 'dog' is not comparable with 'Integer'
+    Shared Sub CaseIsType(n As Integer, d As Dog)
+        Select Case n
+            Case Is > d
+        End Select
+    End Sub
+
+    ' Строка не сравнивается с объектом
+    ' Ошибка: Case value of type 'dog' is not comparable with 'String'
+    Shared Sub CaseStringWithObject(s As String, d As Dog)
+        Select Case s
+            Case d
+        End Select
+    End Sub
+
+    ' У Boolean нет порядка: диапазон
     ' Ошибка: Boolean values cannot be compared with this operator
-    ' Ошибка: Boolean values cannot be compared with this operator
-    Shared Sub CaseBoolean(b As Boolean)
+    Shared Sub CaseBooleanRange(b As Boolean)
         Select Case b
             Case False To True
+        End Select
+    End Sub
+
+    ' У Boolean нет порядка: сравнение с Is
+    ' Ошибка: Boolean values cannot be compared with this operator
+    Shared Sub CaseBooleanIs(b As Boolean)
+        Select Case b
             Case Is < True
+        End Select
+    End Sub
+
+    ' Ошибка в выбираемом значении и в значении Case не порождает лишних сообщений
+    ' Ошибка: Name 'missing' is not declared
+    ' Ошибка: Name 'ghost' is not declared
+    Shared Sub SelectErrors(n As Integer)
+        Select Case missing
+            Case 1
+        End Select
+        Select Case n
+            Case ghost
         End Select
     End Sub
 
