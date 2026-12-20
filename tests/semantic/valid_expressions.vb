@@ -200,4 +200,20 @@ Class Main
         Dim a7 As Boolean = (c < s) And (s > c)
         Dim a8 As Boolean = (n = f) Or (f <> n)
     End Sub
+
+    ' Строка в арифметике (Option Strict Off): строка приводится к числу, результат Single
+    ' Ошибок нет
+    Shared Sub StringArithmetic(s As String, n As Integer, f As Single)
+        Dim a1 As Single = s + n
+        Dim a2 As String = s + n
+        Dim a3 As Single = n - s
+        Dim a4 As Single = s * s
+        Dim a5 As Single = s / n
+        Dim a6 As Integer = s \ n
+        Dim a7 As Single = s Mod 2
+        Dim a8 As Single = "5" ^ 2
+        Dim a9 As Single = "abc" + 1
+        Dim a10 As String = s + s
+        Dim a11 As Single = f + s
+    End Sub
 End Class

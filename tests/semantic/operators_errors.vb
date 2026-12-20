@@ -13,21 +13,21 @@ Class Main
     End Sub
 
     ' Арифметика с неподходящими операндами: по одной ошибке на каждый оператор
-    ' Ошибка: Operator '+' is not defined for types 'String' and 'Integer'
+    ' Ошибка: Operator '+' is not defined for types 'Boolean' and 'Integer'
     ' Ошибка: Operator '-' is not defined for types 'Boolean' and 'Integer'
-    ' Ошибка: Operator '*' is not defined for types 'String' and 'Integer'
-    ' Ошибка: Operator '/' is not defined for types 'String' and 'Integer'
-    ' Ошибка: Operator '\' is not defined for types 'String' and 'Integer'
-    ' Ошибка: Operator '^' is not defined for types 'String' and 'Integer'
-    ' Ошибка: Operator 'Mod' is not defined for types 'String' and 'Integer'
-    Shared Sub Arithmetic(s As String, b As Boolean, n As Integer)
-        Dim r1 = s + n
+    ' Ошибка: Operator '*' is not defined for types 'Boolean' and 'Integer'
+    ' Ошибка: Operator '/' is not defined for types 'Boolean' and 'Integer'
+    ' Ошибка: Operator '\' is not defined for types 'Boolean' and 'Integer'
+    ' Ошибка: Operator '^' is not defined for types 'Boolean' and 'Integer'
+    ' Ошибка: Operator 'Mod' is not defined for types 'Boolean' and 'Integer'
+    Shared Sub Arithmetic(b As Boolean, n As Integer)
+        Dim r1 = b + n
         Dim r2 = b - n
-        Dim r3 = s * n
-        Dim r4 = s / n
-        Dim r5 = s \ n
-        Dim r6 = s ^ n
-        Dim r7 = s Mod n
+        Dim r3 = b * n
+        Dim r4 = b / n
+        Dim r5 = b \ n
+        Dim r6 = b ^ n
+        Dim r7 = b Mod n
     End Sub
 
     ' Конкатенация & с объектом
