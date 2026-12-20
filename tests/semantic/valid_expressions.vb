@@ -201,6 +201,15 @@ Class Main
         Dim a8 As Boolean = (n = f) Or (f <> n)
     End Sub
 
+    ' + с Char и String в любой комбинации склеивает строки
+    ' Ошибок нет
+    Shared Sub CharConcatenation(c As Char, s As String)
+        Dim a1 As String = c + c
+        Dim a2 As String = c + s
+        Dim a3 As String = s + c
+        Dim a4 As String = "a"c + "b"c
+    End Sub
+
     ' Строка в арифметике (Option Strict Off): строка приводится к числу, результат Single
     ' Ошибок нет
     Shared Sub StringArithmetic(s As String, n As Integer, f As Single)
