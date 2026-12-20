@@ -9,6 +9,7 @@ RUN apt-get update && \
         libfl-dev \
         g++ \
         graphviz \
+        default-jdk-headless \
         fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
 
