@@ -13,21 +13,21 @@ Class Main
     End Sub
 
     ' Арифметика с неподходящими операндами: по одной ошибке на каждый оператор
-    ' Ошибка: Operator '+' is not defined for types 'Boolean' and 'Integer'
-    ' Ошибка: Operator '-' is not defined for types 'Boolean' and 'Integer'
-    ' Ошибка: Operator '*' is not defined for types 'Boolean' and 'Integer'
-    ' Ошибка: Operator '/' is not defined for types 'Boolean' and 'Integer'
-    ' Ошибка: Operator '\' is not defined for types 'Boolean' and 'Integer'
-    ' Ошибка: Operator '^' is not defined for types 'Boolean' and 'Integer'
-    ' Ошибка: Operator 'Mod' is not defined for types 'Boolean' and 'Integer'
-    Shared Sub Arithmetic(b As Boolean, n As Integer)
-        Dim r1 = b + n
-        Dim r2 = b - n
-        Dim r3 = b * n
-        Dim r4 = b / n
-        Dim r5 = b \ n
-        Dim r6 = b ^ n
-        Dim r7 = b Mod n
+    ' Ошибка: Operator '+' is not defined for types 'Char' and 'Integer'
+    ' Ошибка: Operator '-' is not defined for types 'Char' and 'Integer'
+    ' Ошибка: Operator '*' is not defined for types 'Char' and 'Integer'
+    ' Ошибка: Operator '/' is not defined for types 'Char' and 'Integer'
+    ' Ошибка: Operator '\' is not defined for types 'Char' and 'Integer'
+    ' Ошибка: Operator '^' is not defined for types 'Char' and 'Integer'
+    ' Ошибка: Operator 'Mod' is not defined for types 'Char' and 'Integer'
+    Shared Sub Arithmetic(c As Char, n As Integer)
+        Dim r1 = c + n
+        Dim r2 = c - n
+        Dim r3 = c * n
+        Dim r4 = c / n
+        Dim r5 = c \ n
+        Dim r6 = c ^ n
+        Dim r7 = c Mod n
     End Sub
 
     ' Конкатенация & с объектом
@@ -37,12 +37,12 @@ Class Main
     End Sub
 
     ' Сравнения <, >, <=, >= с неподходящими операндами
-    ' Ошибка: Operator '<' is not defined for types 'Boolean' and 'Boolean'
+    ' Ошибка: Operator '<' is not defined for types 'Char' and 'Boolean'
     ' Ошибка: Operator '>' is not defined for types 'dog' and 'dog'
     ' Ошибка: Operator '<=' is not defined for types 'Char' and 'Integer'
     ' Ошибка: Operator '>=' is not defined for types 'Char' and 'Integer'
     Shared Sub Ordering(b As Boolean, d As Dog, c As Char, n As Integer)
-        Dim r1 = b < b
+        Dim r1 = c < b
         Dim r2 = d > d
         Dim r3 = c <= n
         Dim r4 = c >= n

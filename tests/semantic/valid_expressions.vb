@@ -230,4 +230,27 @@ Class Main
         Dim a8 As Boolean = (s = n) And (n > s)
         Dim a9 As Boolean = s = s
     End Sub
+
+    ' Boolean в арифметике и сравнениях с числами и строками: False это 0, True это -1
+    ' Ошибок нет
+    Shared Sub BooleanOperands(b As Boolean, n As Integer, f As Single, s As String)
+        Dim a1 As Integer = b + n
+        Dim a2 As Integer = b + b
+        Dim a3 As Single = b * f
+        Dim a4 As Single = b / n
+        Dim a5 As Integer = b \ n
+        Dim a6 As Integer = n Mod b
+        Dim a7 As Single = b ^ 2
+        Dim a8 As Single = b + s
+        Dim a9 As Boolean = b = n
+        Dim a10 As Boolean = n <> b
+        Dim a11 As Boolean = b < n
+        Dim a12 As Boolean = f >= b
+        Dim a13 As Boolean = b = s
+        Dim a14 As Boolean = s <> b
+        Dim a15 As Boolean = b < s
+        Dim a16 As Boolean = b < b
+        Dim a17 As Boolean = b >= b
+        Dim a18 As Boolean = "abc" = b
+    End Sub
 End Class
