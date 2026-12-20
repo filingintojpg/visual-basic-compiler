@@ -67,7 +67,21 @@ void SemanticAnalyzer::analyzeFor(Context& c, StmtNode* s) {
             typeError(s->line, "Loop variable '%s' must be numeric, got '%s'", s->id.c_str(), loopType->name().c_str());
         }
     } else if (c.cls->findField(s->id)) {
-        valueError(s->line, "Field '%s' cannot be used as a loop variable; declare it with As", s->id.c_str());
+        ExprNode* name = new ExprNode(ExprType::Id);
+        name->text = s->id;
+        name->line = s->line;
+        s->loopVar = name;
+        Type* fieldType = analyzeExpr(c, name);
+        if (!fieldType->isError()) {
+            const VarRecord* field = static_cast<const VarRecord*>(name->ref);
+            if (field->isConst) {
+                valueError(s->line, "Constant '%s' cannot be the target of an assignment", field->name.c_str());
+            } else if (!fieldType->isNumeric()) {
+                typeError(s->line, "Loop variable '%s' must be numeric, got '%s'", s->id.c_str(), fieldType->name().c_str());
+            } else {
+                loopType = fieldType;
+            }
+        }
     } else if (ok) {
         bool anySingle = from->kind == TypeKind::Single || to->kind == TypeKind::Single || (step && step->kind == TypeKind::Single);
         loopType = anySingle ? Types::Single() : Types::Integer();

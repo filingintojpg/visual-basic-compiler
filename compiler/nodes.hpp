@@ -209,6 +209,7 @@ struct StmtNode : Node {
     Type* dtype = nullptr;
     int localIndex = -1;
     int tempIndex = -1;
+    ExprNode* loopVar = nullptr;
 
     StmtNode(StmtType type) : type(type) {}
 };
