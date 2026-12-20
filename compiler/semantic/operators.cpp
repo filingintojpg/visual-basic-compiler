@@ -166,6 +166,9 @@ Type* SemanticAnalyzer::analyzeBinary(Context& c, ExprNode* e) {
     };
 
     auto numberLike = [](Type* t) { return t->isNumeric() || t->kind == TypeKind::String; };
+    auto stringWithNumber = [&]() {
+        return (a->kind == TypeKind::String && b->isNumeric()) || (a->isNumeric() && b->kind == TypeKind::String);
+    };
 
     switch (e->type) {
         case ExprType::AddOp:
@@ -217,6 +220,11 @@ Type* SemanticAnalyzer::analyzeBinary(Context& c, ExprNode* e) {
         case ExprType::GtOp:
         case ExprType::LteOp:
         case ExprType::GteOp: {
+            if (stringWithNumber()) {
+                coerce(e->left, Types::Single());
+                coerce(e->right, Types::Single());
+                return Types::Boolean();
+            }
             Type* common = Types::common(a, b);
             if (!common || !(common->isNumeric() || common->kind == TypeKind::String || common->kind == TypeKind::Char)) {
                 return bad();
@@ -228,6 +236,11 @@ Type* SemanticAnalyzer::analyzeBinary(Context& c, ExprNode* e) {
 
         case ExprType::EqOp:
         case ExprType::NeqOp: {
+            if (stringWithNumber()) {
+                coerce(e->left, Types::Single());
+                coerce(e->right, Types::Single());
+                return Types::Boolean();
+            }
             Type* common = Types::common(a, b);
             if (common && (common->isPrimitive() || common->kind == TypeKind::String)) {
                 coerce(e->left, common);
