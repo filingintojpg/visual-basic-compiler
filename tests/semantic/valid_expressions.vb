@@ -216,4 +216,18 @@ Class Main
         Dim a10 As String = s + s
         Dim a11 As Single = f + s
     End Sub
+
+    ' Строка с числом в сравнениях (Option Strict Off): строка приводится к числу
+    ' Ошибок нет
+    Shared Sub StringNumberComparison(s As String, n As Integer, f As Single)
+        Dim a1 As Boolean = s = n
+        Dim a2 As Boolean = n <> s
+        Dim a3 As Boolean = s < n
+        Dim a4 As Boolean = f >= s
+        Dim a5 As Boolean = "10" > 9
+        Dim a6 As Boolean = "abc" = 1
+        Dim a7 As Boolean = s <= f
+        Dim a8 As Boolean = (s = n) And (n > s)
+        Dim a9 As Boolean = s = s
+    End Sub
 End Class

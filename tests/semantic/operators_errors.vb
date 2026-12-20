@@ -39,23 +39,23 @@ Class Main
     ' Сравнения <, >, <=, >= с неподходящими операндами
     ' Ошибка: Operator '<' is not defined for types 'Boolean' and 'Boolean'
     ' Ошибка: Operator '>' is not defined for types 'dog' and 'dog'
-    ' Ошибка: Operator '<=' is not defined for types 'String' and 'Integer'
-    ' Ошибка: Operator '>=' is not defined for types 'String' and 'Integer'
-    Shared Sub Ordering(b As Boolean, d As Dog, s As String, n As Integer)
+    ' Ошибка: Operator '<=' is not defined for types 'Char' and 'Integer'
+    ' Ошибка: Operator '>=' is not defined for types 'Char' and 'Integer'
+    Shared Sub Ordering(b As Boolean, d As Dog, c As Char, n As Integer)
         Dim r1 = b < b
         Dim r2 = d > d
-        Dim r3 = s <= n
-        Dim r4 = s >= n
+        Dim r3 = c <= n
+        Dim r4 = c >= n
     End Sub
 
-    ' Равенство и неравенство: объекты сравниваются через Is, строка с числом не сравнивается
+    ' Равенство и неравенство: объекты сравниваются через Is, Char с числом не сравнивается
     ' Ошибка: Operator '=' is not defined for types 'dog' and 'dog'
     ' Ошибка: Operator '<>' is not defined for types 'dog' and 'cat'
-    ' Ошибка: Operator '=' is not defined for types 'String' and 'Integer'
-    Shared Sub Equality(d As Dog, c As Cat, s As String, n As Integer)
+    ' Ошибка: Operator '=' is not defined for types 'Char' and 'Integer'
+    Shared Sub Equality(d As Dog, c As Cat, ch As Char, n As Integer)
         Dim r1 = d = d
         Dim r2 = d <> c
-        Dim r3 = s = n
+        Dim r3 = ch = n
     End Sub
 
     ' Is и IsNot работают только со ссылочными типами из одной ветки наследования
