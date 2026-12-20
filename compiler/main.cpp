@@ -27,7 +27,7 @@ void setDebugOptions() {
     yydebug = 0;
     DEBUG_PARSER_AST = false;
 
-    DEBUG_SEMANTIC_AST = true;
+    DEBUG_SEMANTIC_AST = false;
 }
 
 int main(int argc, char* argv[]) {
