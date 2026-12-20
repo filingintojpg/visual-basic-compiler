@@ -334,3 +334,40 @@ Class Main
         End Select
     End Sub
 End Class
+
+' Предок с Protected-полем для цикла For в наследнике
+Class LoopFieldsBase
+    Protected Step2 As Integer
+End Class
+
+' Поля класса как переменные цикла For без As: поле экземпляра, Shared-поле, поле Single, поле предка;
+' вложенные циклы с разными полями, цикл в Shared-процедуре по Shared-полю
+Class LoopFields
+    Inherits LoopFieldsBase
+
+    Private i As Integer
+    Public Shared Counter As Integer
+    Private x As Single
+
+    Public Sub Run()
+        For i = 1 To 3
+        Next
+        For Counter = 3 To 1 Step -1
+        Next
+        For x = 0 To 1 Step 0.5
+        Next
+        For Step2 = 1 To 2
+            Console.WriteLine(Step2)
+        Next
+        For i = 1 To 3
+            For Counter = 1 To 2
+                x += i + Counter
+            Next
+        Next
+    End Sub
+
+    Public Shared Sub RunShared()
+        For Counter = 1 To 3
+        Next
+    End Sub
+End Class

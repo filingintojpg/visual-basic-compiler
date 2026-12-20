@@ -2,13 +2,47 @@
 Class Dog
 End Class
 
-Class LoopField
-    Private i As Integer
+Class LoopFieldBase
+    Protected Step2 As Integer
+    Private Secret As Integer
+End Class
 
-    ' Поле нельзя использовать как переменную For без As
-    ' Ошибка: Field 'i' cannot be used as a loop variable; declare it with As
-    Public Sub Run()
+Class LoopField
+    Inherits LoopFieldBase
+
+    Private i As Integer
+    Private Const Limit As Integer = 3
+    Private Name As String
+    Private Owner As LoopField
+
+    ' Поле экземпляра как переменная цикла For без As в Shared-процедуре
+    ' Ошибка: Cannot refer to instance field 'i' from a Shared context
+    Public Shared Sub RunShared()
         For i = 1 To 3
+        Next
+    End Sub
+
+    ' Константа как переменная цикла: счётчик цикла изменяется
+    ' Ошибка: Constant 'limit' cannot be the target of an assignment
+    Public Sub RunConstant()
+        For Limit = 1 To 3
+        Next
+    End Sub
+
+    ' Поле не числового типа как переменная цикла: строка и объект
+    ' Ошибка: Loop variable 'name' must be numeric, got 'String'
+    ' Ошибка: Loop variable 'owner' must be numeric, got 'loopfield'
+    Public Sub RunNonNumeric()
+        For Name = 1 To 3
+        Next
+        For Owner = 1 To 3
+        Next
+    End Sub
+
+    ' Private-поле предка недоступно в наследнике
+    ' Ошибка: Field 'secret' is Private and not accessible in this context
+    Public Sub RunInaccessible()
+        For Secret = 1 To 3
         Next
     End Sub
 End Class
