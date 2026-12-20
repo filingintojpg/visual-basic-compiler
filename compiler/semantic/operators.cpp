@@ -183,6 +183,11 @@ Type* SemanticAnalyzer::analyzeBinary(Context& c, ExprNode* e) {
             if (a->kind == TypeKind::String && b->kind == TypeKind::String) {
                 return Types::String();
             }
+            if ((a->kind == TypeKind::String || a->kind == TypeKind::Char) && (b->kind == TypeKind::String || b->kind == TypeKind::Char)) {
+                coerce(e->left, Types::String());
+                coerce(e->right, Types::String());
+                return Types::String();
+            }
             [[fallthrough]];
         case ExprType::SubOp:
         case ExprType::MulOp:
