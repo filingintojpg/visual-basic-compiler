@@ -165,6 +165,8 @@ Type* SemanticAnalyzer::analyzeBinary(Context& c, ExprNode* e) {
         return common;
     };
 
+    auto numberLike = [](Type* t) { return t->isNumeric() || t->kind == TypeKind::String; };
+
     switch (e->type) {
         case ExprType::AddOp:
             if (a->kind == TypeKind::String && b->kind == TypeKind::String) {
@@ -174,11 +176,19 @@ Type* SemanticAnalyzer::analyzeBinary(Context& c, ExprNode* e) {
         case ExprType::SubOp:
         case ExprType::MulOp:
         case ExprType::ModOp:
+            if (a->kind == TypeKind::String || b->kind == TypeKind::String) {
+                if (!numberLike(a) || !numberLike(b)) {
+                    return bad();
+                }
+                coerce(e->left, Types::Single());
+                coerce(e->right, Types::Single());
+                return Types::Single();
+            }
             return (a->isNumeric() && b->isNumeric()) ? numericCommon() : bad();
 
         case ExprType::DivOp:
         case ExprType::ExpOp:
-            if (!a->isNumeric() || !b->isNumeric()) {
+            if (!numberLike(a) || !numberLike(b)) {
                 return bad();
             }
             coerce(e->left, Types::Single());
@@ -186,7 +196,7 @@ Type* SemanticAnalyzer::analyzeBinary(Context& c, ExprNode* e) {
             return Types::Single();
 
         case ExprType::FloorDivOp:
-            if (!a->isNumeric() || !b->isNumeric()) {
+            if (!numberLike(a) || !numberLike(b)) {
                 return bad();
             }
             coerce(e->left, Types::Integer());
