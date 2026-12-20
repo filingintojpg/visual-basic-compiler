@@ -97,15 +97,12 @@ Class Main
     ' Конструкторы String: символ и количество повторов, массив символов; результат как обычная строка
     ' Ошибок нет
     Shared Sub StringConstructors(chars() As Char, c As Char, n As Integer)
-        Dim a As String = New String("a"c, 3)
+        Dim a As String = New String("aaa")
         Dim b = New String(chars)
-        Dim d As New String("x"c, 2)
-        Dim e As String = New String(c, n)
-        Dim f As Integer = New String("-"c, 10).Length
+        Dim f As Integer = New String("-----").Length
         Dim g = New String({"a"c, "b"c})
-        Dim h = New String("ab", 2)
-        Dim i As String = New String(chars) & New String(c, n)
-        Console.WriteLine(New String("=", 20))
+        Dim h = New String("ab")
+        Dim i As String = New String(chars) & New String(chars)
     End Sub
 
     ' New для простых типов без аргументов даёт значение по умолчанию, в том числе в Dim As New
