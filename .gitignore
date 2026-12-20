@@ -402,5 +402,6 @@ parser.output
 parser.tab.c
 parser.tab.h
 
-# AST output
+# Project output files
 output/
+out/

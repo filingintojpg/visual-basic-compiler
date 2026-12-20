@@ -19,3 +19,5 @@ x86
 *.vcxproj
 *.vcxproj.filters
 *.vcxproj.user
+
+out
