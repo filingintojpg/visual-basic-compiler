@@ -135,6 +135,10 @@ Type* SemanticAnalyzer::analyzeUnary(Context& c, ExprNode* e) {
     if (a->isError()) {
         return a;
     }
+    if (a->kind == TypeKind::Null) {
+        coerce(e->operand, Types::Integer());
+        return Types::Integer();
+    }
     if (e->type == ExprType::NotOp) {
         if (a->kind == TypeKind::Boolean || a->kind == TypeKind::Integer) {
             return a;
@@ -145,6 +149,12 @@ Type* SemanticAnalyzer::analyzeUnary(Context& c, ExprNode* e) {
         }
     } else if (a->isNumeric()) {
         return a;
+    } else if (a->kind == TypeKind::Boolean) {
+        coerce(e->operand, Types::Integer());
+        return Types::Integer();
+    } else if (a->kind == TypeKind::String) {
+        coerce(e->operand, Types::Single());
+        return Types::Single();
     }
     typeError(e->line, "Operator '%s' is not defined for type '%s'", opName(e->type), a->name().c_str());
     return Types::Error();
@@ -168,6 +178,35 @@ Type* SemanticAnalyzer::analyzeBinary(Context& c, ExprNode* e) {
         coerce(e->right, common);
         return common;
     };
+
+    if ((a->kind == TypeKind::Null || b->kind == TypeKind::Null)
+        && e->type != ExprType::IsOp && e->type != ExprType::IsNotOp
+        && e->type != ExprType::AndAlsoOp && e->type != ExprType::OrElseOp) {
+        auto nothingAs = [&](Type* partner) -> Type* {
+            if (e->type == ExprType::StrConcatOp) {
+                return Types::String();
+            }
+            if (partner->kind == TypeKind::Null) {
+                return Types::Integer();
+            }
+            if (partner->isPrimitive() || partner->kind == TypeKind::String) {
+                return partner;
+            }
+            return nullptr;
+        };
+        if (a->kind == TypeKind::Null) {
+            if (Type* t = nothingAs(b)) {
+                coerce(e->left, t);
+                a = t;
+            }
+        }
+        if (b->kind == TypeKind::Null) {
+            if (Type* t = nothingAs(a)) {
+                coerce(e->right, t);
+                b = t;
+            }
+        }
+    }
 
     auto numberLike = [](Type* t) { return t->isNumeric() || t->kind == TypeKind::Boolean || t->kind == TypeKind::String; };
     auto arithmeticLike = [](Type* t) { return t->isNumeric() || t->kind == TypeKind::Boolean; };
@@ -292,7 +331,7 @@ Type* SemanticAnalyzer::analyzeBinary(Context& c, ExprNode* e) {
                 typeError(e->line, "Operator '%s' requires reference types, got '%s' and '%s'", opName(e->type), a->name().c_str(), b->name().c_str());
                 return Types::Error();
             }
-            return (a->isAssignableFrom(b) || b->isAssignableFrom(a)) ? Types::Boolean() : bad();
+            return Types::Boolean();
 
         case ExprType::AndOp:
         case ExprType::OrOp:
