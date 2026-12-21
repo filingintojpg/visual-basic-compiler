@@ -139,6 +139,10 @@ Type* SemanticAnalyzer::analyzeUnary(Context& c, ExprNode* e) {
         if (a->kind == TypeKind::Boolean || a->kind == TypeKind::Integer) {
             return a;
         }
+        if (a->kind == TypeKind::Single || a->kind == TypeKind::String) {
+            coerce(e->operand, Types::Integer());
+            return Types::Integer();
+        }
     } else if (a->isNumeric()) {
         return a;
     }
@@ -295,7 +299,14 @@ Type* SemanticAnalyzer::analyzeBinary(Context& c, ExprNode* e) {
             if (a->kind == TypeKind::Boolean && b->kind == TypeKind::Boolean) {
                 return Types::Boolean();
             }
-            if (a->kind == TypeKind::Integer && b->kind == TypeKind::Integer) {
+            if ((a->kind == TypeKind::Boolean && b->kind == TypeKind::String) || (a->kind == TypeKind::String && b->kind == TypeKind::Boolean)) {
+                coerce(e->left, Types::Boolean());
+                coerce(e->right, Types::Boolean());
+                return Types::Boolean();
+            }
+            if (numberLike(a) && numberLike(b)) {
+                coerce(e->left, Types::Integer());
+                coerce(e->right, Types::Integer());
                 return Types::Integer();
             }
             return bad();
