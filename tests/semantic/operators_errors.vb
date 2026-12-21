@@ -70,12 +70,12 @@ Class Main
         Dim r4 = d IsNot c
     End Sub
 
-    ' And и Or: Boolean с Boolean или Integer с Integer
-    ' Ошибка: Operator 'And' is not defined for types 'Boolean' and 'Integer'
-    ' Ошибка: Operator 'Or' is not defined for types 'Single' and 'Single'
-    Shared Sub Logical(b As Boolean, n As Integer, f As Single)
-        Dim r1 = b And n
-        Dim r2 = f Or f
+    ' And и Or: не определены для Char и объектов
+    ' Ошибка: Operator 'And' is not defined for types 'Char' and 'Integer'
+    ' Ошибка: Operator 'Or' is not defined for types 'dog' and 'dog'
+    Shared Sub Logical(c As Char, n As Integer, d As Dog)
+        Dim r1 = c And n
+        Dim r2 = d Or d
     End Sub
 
     ' AndAlso и OrElse: операнды должны приводиться к Boolean
@@ -87,11 +87,11 @@ Class Main
     End Sub
 
     ' Унарные операторы
-    ' Ошибка: Operator 'Not' is not defined for type 'Single'
+    ' Ошибка: Operator 'Not' is not defined for type 'dog'
     ' Ошибка: Operator '-' is not defined for type 'String'
     ' Ошибка: Operator '+' is not defined for type 'dog'
     Shared Sub Unary(f As Single, s As String, d As Dog)
-        Dim r1 = Not f
+        Dim r1 = Not d
         Dim r2 = -s
         Dim r3 = +d
     End Sub

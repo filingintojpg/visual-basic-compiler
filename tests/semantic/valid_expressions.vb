@@ -201,6 +201,28 @@ Class Main
         Dim a8 As Boolean = (n = f) Or (f <> n)
     End Sub
 
+    ' And, Or и Not с Boolean, Integer, Single и String: Boolean с Boolean остаётся Boolean,
+    ' Boolean со String тоже Boolean, остальное это побитовые операции над целыми
+    ' Ошибок нет
+    Shared Sub MixedLogic(b As Boolean, n As Integer, f As Single, s As String)
+        Dim a1 As Boolean = b And b
+        Dim a2 As Boolean = b Or s
+        Dim a3 As Boolean = s And b
+        Dim a4 As Integer = b And n
+        Dim a5 As Integer = n Or b
+        Dim a6 As Integer = n And f
+        Dim a7 As Integer = f Or f
+        Dim a8 As Integer = n Or s
+        Dim a9 As Integer = s And s
+        Dim a10 As Integer = b And f
+        Dim a11 As Integer = Not f
+        Dim a12 As Integer = Not s
+        Dim a13 As Integer = Not n
+        Dim a14 As Boolean = Not b
+        Dim a15 As Boolean = b AndAlso n
+        Dim a16 As Boolean = n OrElse s
+    End Sub
+
     ' + с Char и String в любой комбинации склеивает строки
     ' Ошибок нет
     Shared Sub CharConcatenation(c As Char, s As String)
