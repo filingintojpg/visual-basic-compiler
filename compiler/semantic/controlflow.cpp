@@ -179,19 +179,9 @@ void SemanticAnalyzer::analyzeSelect(Context& c, StmtNode* s) {
                 typeError(s->line, "Boolean values cannot be compared with this operator");
             }
 
-            bool allNumeric = subject->isNumeric() && value->isNumeric() && (!upper || upper->isNumeric());
-            if (allNumeric) {
-                bool anySingle = subject->kind == TypeKind::Single || value->kind == TypeKind::Single || (upper && upper->kind == TypeKind::Single);
-                Type* common = anySingle ? Types::Single() : Types::Integer();
-                coerce(item.value, common);
-                if (item.to) {
-                    coerce(item.to, common);
-                }
-            } else {
-                coerce(item.value, subject);
-                if (item.to) {
-                    coerce(item.to, subject);
-                }
+            coerce(item.value, subject);
+            if (item.to) {
+                coerce(item.to, subject);
             }
         }
         analyzeBlock(c, clause.body);
