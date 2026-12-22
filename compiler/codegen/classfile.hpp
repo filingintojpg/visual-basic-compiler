@@ -32,7 +32,7 @@ struct MethodInfo {
 
 class ClassFileWriter {
 public:
-    ClassFileWriter(ConstantPool& pool, const std::string& thisName, const std::string& superName);
+    ClassFileWriter(ConstantPool& pool, const std::string& thisName, const std::string& superName) : _pool(pool), _thisName(thisName), _superName(superName) {}
 
     void setAccess(uint16_t flags) { _access = flags; }
     void addField(const FieldInfo& field) { _fields.push_back(field); }
